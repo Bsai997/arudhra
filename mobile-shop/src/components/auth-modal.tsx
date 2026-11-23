@@ -1,0 +1,131 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+
+export function AuthModal() {
+  const [open, setOpen] = useState(false);
+  const router = useRouter();
+
+  useEffect(() => {
+    const supabase = createClient();
+    let timer: number | null = null;
+
+    async function checkSession() {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) {
+        setOpen(false);
+        window.localStorage.removeItem("auth-popup-dismissed");
+        return;
+      }
+
+      const dismissed = window.localStorage.getItem("auth-popup-dismissed");
+      if (!dismissed) {
+        timer = window.setTimeout(() => setOpen(true), 7000);
+      }
+    }
+
+    const openModal = () => setOpen(true);
+    window.addEventListener("open-auth-modal", openModal);
+    checkSession();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session) {
+        setOpen(false);
+        window.dispatchEvent(new CustomEvent("auth-session-change"));
+      }
+    });
+
+    return () => {
+      if (timer) window.clearTimeout(timer);
+      window.removeEventListener("open-auth-modal", openModal);
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  function dismiss() {
+    window.localStorage.setItem("auth-popup-dismissed", "true");
+    setOpen(false);
+  }
+
+  async function signInWithGoogle() {
+    const supabase = createClient();
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        queryParams: {
+          prompt: "select_account",
+        },
+      },
+    });
+
+    if (error) {
+      router.push("/auth/error");
+    }
+  }
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Sign in"
+    >
+      <div className="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl">
+        <div className="relative overflow-hidden bg-gradient-to-br from-orange-500 to-red-600 px-7 py-7 text-white">
+          <div className="absolute -right-12 -top-16 h-40 w-40 rounded-full border-[22px] border-white/10" />
+          <button
+            type="button"
+            onClick={dismiss}
+            className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-2xl leading-none transition hover:bg-white/25"
+            aria-label="Close"
+          >
+            ×
+          </button>
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-orange-100">
+            Arudhra Mobiles
+          </p>
+          <h2 className="mt-3 max-w-sm text-3xl font-black leading-tight">
+            Welcome back
+          </h2>
+          <p className="mt-2 max-w-sm text-sm text-orange-50">
+            Sign in to save cart items, track orders, and check out faster.
+          </p>
+        </div>
+
+        <div className="p-7">
+          <button
+            type="button"
+            onClick={signInWithGoogle}
+            className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3.5 font-bold text-slate-800 shadow-sm transition hover:border-slate-400 hover:bg-slate-50"
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-lg font-black text-blue-600 shadow-sm">
+              G
+            </span>
+            Continue with Google
+          </button>
+
+          <div className="my-5 flex items-center gap-3">
+            <span className="h-px flex-1 bg-slate-200" />
+            <span className="text-xs font-medium text-slate-400">or continue browsing</span>
+            <span className="h-px flex-1 bg-slate-200" />
+          </div>
+
+          <button
+            type="button"
+            onClick={dismiss}
+            className="w-full rounded-xl bg-slate-100 px-4 py-3.5 font-bold text-slate-700 transition hover:bg-slate-200"
+          >
+            Continue without signing in
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
