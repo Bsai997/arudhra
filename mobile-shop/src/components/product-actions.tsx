@@ -59,24 +59,20 @@ export function AddToCartButton({
       .eq("user_id", data.session.user.id)
       .maybeSingle();
     if (cartError) {
-      console.error("Unable to load database cart:", cartError);
-      window.dispatchEvent(new CustomEvent("cart-sync-error"));
-      return;
+      console.warn("Cart record unavailable; ensuring profile and cart:", cartError.message);
     }
 
     let cartId = existingCart?.cart_id;
     if (!cartId) {
-      const { data: createdCart, error: createError } = await supabase
-        .from("carts")
-        .insert({ user_id: data.session.user.id })
-        .select("cart_id")
-        .single();
-      if (createError) {
-        console.error("Unable to create database cart:", createError);
+      const { data: ensuredCartId, error: ensureError } = await supabase.rpc(
+        "ensure_my_cart",
+      );
+      if (ensureError) {
+        console.error("Unable to ensure database cart:", ensureError);
         window.dispatchEvent(new CustomEvent("cart-sync-error"));
         return;
       }
-      cartId = createdCart.cart_id;
+      cartId = ensuredCartId as number;
     }
 
     const newQuantity =

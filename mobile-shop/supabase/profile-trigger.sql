@@ -31,3 +31,15 @@ create trigger on_auth_user_created
 after insert on auth.users
 for each row
 execute function public.handle_new_profile();
+
+insert into public.profiles (id, full_name, email)
+select
+  id,
+  coalesce(
+    raw_user_meta_data ->> 'full_name',
+    raw_user_meta_data ->> 'name',
+    'New User'
+  ),
+  email
+from auth.users
+on conflict (id) do nothing;

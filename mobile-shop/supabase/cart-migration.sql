@@ -84,3 +84,46 @@ using (
   )
 );
 
+create or replace function public.ensure_my_cart()
+returns bigint
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  current_user_id uuid := auth.uid();
+  result_cart_id bigint;
+begin
+  if current_user_id is null then
+    raise exception 'Not authenticated';
+  end if;
+
+  insert into public.profiles (id, full_name, email)
+  select
+    users.id,
+    coalesce(
+      users.raw_user_meta_data ->> 'full_name',
+      users.raw_user_meta_data ->> 'name',
+      'New User'
+    ),
+    users.email
+  from auth.users users
+  where users.id = current_user_id
+  on conflict (id) do nothing;
+
+  insert into public.carts (user_id)
+  values (current_user_id)
+  on conflict (user_id) do nothing;
+
+  select cart_id
+  into result_cart_id
+  from public.carts
+  where user_id = current_user_id;
+
+  return result_cart_id;
+end;
+$$;
+
+revoke all on function public.ensure_my_cart() from public;
+grant execute on function public.ensure_my_cart() to authenticated;
+
