@@ -5,6 +5,8 @@ import { TopBrands } from "@/components/top-brands";
 import { CartMenu } from "@/components/cart-menu";
 import { ProfileMenu } from "@/components/profile-menu";
 import { createClient } from "@/lib/supabase/client";
+import arudhraImage from "./sale.jpg";
+import arudraImageman from "./arudhra.jpg";
 
 function PhoneIllustration({ dark = false }: { dark?: boolean }) {
   return (
@@ -85,12 +87,17 @@ export default function Home() {
               <span className="rounded-full bg-red-600 px-3 py-1 text-xs font-bold text-white">
                 Limited Offer
               </span>
-              <h1 className="mt-5 text-3xl font-black sm:text-5xl">iPhone 18 Pro</h1>
+              <h1 className="mt-5 text-2xl font-black sm:text-5xl">iPhone 18 Pro</h1>
               <p className="mt-2 text-2xl font-black">₹1,64,900</p>
               <p className="mt-3 text-sm text-slate-600">256GB · Premium Titanium</p>
             </div>
-            <div className="absolute -bottom-8 right-4 scale-110 sm:right-10">
-              <PhoneIllustration dark />
+            <div className="absolute bottom-3 right-4 flex h-[90%] items-end sm:right-10">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={arudhraImage.src}
+                alt="iPhone 18 Pro"
+                className="h-44 w-auto rounded-2xl object-contain shadow-lg sm:h-48"
+              />
             </div>
           </div>
 
@@ -126,7 +133,7 @@ export default function Home() {
                 Add to Cart
               </button>
             </div>
-            <PhoneIllustration />
+            <img src={arudraImageman.src} alt="iPhone 18 Pro" className="h-30 w-90 rounded-2xl object-contain" />
           </div>
         </section>
 
