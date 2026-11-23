@@ -97,7 +97,7 @@ export function TopBrands() {
                   <img
                     src={brand.logo_url}
                     alt={brand.brand_name}
-                    className="max-h-29 max-w-full object-contain border-radius: 90px rounded-full"
+                    className="max-h-25 max-w-full object-contain border-radius: 90px rounded-full"
                     onError={() =>
                       setBrokenLogoIds((current) => {
                         const next = new Set(current);
