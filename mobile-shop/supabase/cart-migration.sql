@@ -15,7 +15,6 @@ create policy "Users read their cart"
 on public.carts for select
 to authenticated
 using (auth.uid() = user_id);
-
 drop policy if exists "Users create their cart" on public.carts;
 create policy "Users create their cart"
 on public.carts for insert

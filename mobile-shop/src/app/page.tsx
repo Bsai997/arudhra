@@ -133,7 +133,7 @@ export default function Home() {
                 Add to Cart
               </button>
             </div>
-            <img src={arudraImageman.src} alt="iPhone 18 Pro" className="h-30 w-90 rounded-2xl object-contain" />
+            {/* <img src={arudraImageman.src} alt="iPhone 18 Pro" className="h-30 w-90 rounded-2xl object-contain" /> */}
           </div>
         </section>
 

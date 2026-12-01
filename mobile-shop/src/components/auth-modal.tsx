@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -51,21 +52,8 @@ export function AuthModal() {
     setOpen(false);
   }
 
-  async function signInWithGoogle() {
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-        queryParams: {
-          prompt: "select_account",
-        },
-      },
-    });
-
-    if (error) {
-      router.push("/auth/error");
-    }
+  function goToLogin() {
+    router.push("/login");
   }
 
   if (!open) return null;
@@ -102,14 +90,24 @@ export function AuthModal() {
         <div className="p-7">
           <button
             type="button"
-            onClick={signInWithGoogle}
+            onClick={goToLogin}
             className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3.5 font-bold text-slate-800 shadow-sm transition hover:border-slate-400 hover:bg-slate-50"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-lg font-black text-blue-600 shadow-sm">
               G
             </span>
-            Continue with Google
+            Continue to sign in
           </button>
+
+          <div className="mt-4 flex items-center justify-center gap-2 text-sm">
+            <Link href="/login" className="font-semibold text-orange-700 hover:text-orange-800">
+              Sign in with email and phone
+            </Link>
+            <span className="text-slate-300">·</span>
+            <Link href="/registration" className="font-semibold text-orange-700 hover:text-orange-800">
+              Create account
+            </Link>
+          </div>
 
           <div className="my-5 flex items-center gap-3">
             <span className="h-px flex-1 bg-slate-200" />

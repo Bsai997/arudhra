@@ -22,3 +22,35 @@ button,
 a {
   cursor: pointer;
 }
+
+.auth-star {
+  clip-path: polygon(
+    50% 0%,
+    61% 34%,
+    98% 35%,
+    68% 57%,
+    79% 94%,
+    50% 72%,
+    21% 94%,
+    32% 57%,
+    2% 35%,
+    39% 34%
+  );
+}
+
+.auth-field {
+  width: 100%;
+  border: 1px solid #fb7a42;
+  border-radius: 9999px;
+  background: #fffdfa;
+  padding: 0.8rem 1rem;
+  color: #172033;
+  font-size: 0.875rem;
+  outline: none;
+  transition: box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.auth-field:focus {
+  border-color: #f26522;
+  box-shadow: 0 0 0 3px rgb(242 101 34 / 15%);
+}
