@@ -7,6 +7,7 @@ import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 import {
   ensureProfileRecord,
+  getAuthCallbackUrl,
   signInWithGoogle as startGoogleSignIn,
   verifyProfileIdentity,
 } from "@/lib/supabase/auth";
@@ -188,15 +189,13 @@ export default function RegistrationPage() {
     }
 
     storePendingForm();
-    const callbackUrl = new URL("/auth/callback", window.location.origin);
-    callbackUrl.searchParams.set("next", "/registration");
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithOtp({
       email: form.email.trim(),
       options: {
         data: { full_name: form.name.trim() },
         shouldCreateUser: true,
-        emailRedirectTo: callbackUrl.toString(),
+        emailRedirectTo: getAuthCallbackUrl("/registration"),
       },
     });
 
@@ -214,13 +213,6 @@ export default function RegistrationPage() {
     <main className="flex min-h-screen items-center justify-center bg-slate-100 p-3 sm:p-6 lg:p-8">
       <section className="mx-auto grid w-full max-w-6xl overflow-hidden rounded-[28px] bg-white shadow-xl sm:rounded-[36px] lg:min-h-[680px] lg:grid-cols-[.8fr_1.2fr]">
         <div className="relative flex h-[210px] flex-col justify-center overflow-hidden bg-gradient-to-br from-[#f26522] via-orange-500 to-amber-400 px-7 text-white sm:h-[250px] lg:h-auto lg:min-h-[680px] lg:px-12">
-          <Link
-            href="/login"
-            aria-label="Back to login"
-            className="absolute left-5 top-5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/10 text-2xl"
-          >
-            ‹
-          </Link>
           <span aria-hidden="true" className="absolute -bottom-24 -right-20 h-80 w-80 rounded-full border-[34px] border-white/15" />
           <div className="relative z-10 mt-6 max-w-sm">
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-orange-50">
@@ -349,4 +341,5 @@ export default function RegistrationPage() {
       </section>
     </main>
   );
+
 }

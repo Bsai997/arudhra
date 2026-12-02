@@ -89,81 +89,167 @@ export function ProductDetails() {
     variant?.mrp_price && variant.mrp_price > variant.price
       ? Math.round(((variant.mrp_price - variant.price) / variant.mrp_price) * 100)
       : 0;
+  const activeVariants = product.product_variants.filter(
+    (item) => item.is_active !== false,
+  );
+  const selectedConfiguration = variant
+    ? `${variant.ram_gb}-${variant.storage_gb}`
+    : "";
+  const configurations = Array.from(
+    new Map(
+      activeVariants.map((item) => [
+        `${item.ram_gb}-${item.storage_gb}`,
+        item,
+      ]),
+    ).values(),
+  );
+  const availableColors = activeVariants.filter(
+    (item) =>
+      `${item.ram_gb}-${item.storage_gb}` === selectedConfiguration,
+  );
 
   return (
-    <main className="min-h-screen bg-slate-100">
+    <main className="min-h-screen bg-[#f5f5f5]">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-4">
+        <div className="mx-auto max-w-5xl px-4 py-4">
           <Link href="/" className="font-black">Arudhra Mobiles</Link>
         </div>
       </header>
-      <div className="mx-auto max-w-6xl px-4 py-6">
-        <div className="grid gap-6 rounded bg-white p-4 shadow-sm md:grid-cols-2">
-          <div className="flex min-h-[420px] items-center justify-center rounded bg-slate-50 p-6">
+      <div className="mx-auto max-w-5xl px-3 py-4 sm:px-5 sm:py-6">
+        <article className="mx-auto max-w-2xl overflow-hidden rounded-2xl bg-white shadow-sm">
+          <div className="relative flex h-[350px] items-center justify-center overflow-hidden bg-[#fff5ef] px-4 py-5 sm:h-[500px]">
+            <div
+              aria-hidden="true"
+              className="product-deal-star absolute left-1/2 top-1/2 aspect-square h-full max-w-full -translate-x-1/2 -translate-y-1/2 bg-yellow-400"
+            />
+            <div
+              aria-hidden="true"
+              className="product-deal-star absolute left-1/2 top-1/2 aspect-square h-[94%] max-w-full -translate-x-1/2 -translate-y-1/2 bg-orange-500"
+            />
+            <span className="absolute left-3 top-3 z-20 rounded bg-yellow-300 px-2 py-1 text-[10px] font-black text-slate-900 sm:left-5 sm:top-5 sm:text-xs">
+              Arudhra&apos;s Deal
+            </span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={variant?.image_url || "/phone-placeholder.svg"}
               alt={product.product_name}
-              className="max-h-[480px] w-full object-contain"
+              className="relative z-10 max-h-[320px] w-full object-contain drop-shadow-xl sm:max-h-[460px]"
             />
           </div>
-          <div className="p-2 sm:p-4">
-            <p className="text-sm font-bold uppercase text-orange-600">
-              {product.brands.brand_name}
-            </p>
-            <h1 className="mt-2 text-3xl font-black">{product.product_name}</h1>
-            {variant && (
-              <div className="mt-5">
-                <p className="text-sm text-slate-500">Choose variant</p>
+          {activeVariants.length > 1 && (
+            <div className="flex justify-center gap-1.5 border-b border-slate-100 py-3">
+              {activeVariants.map((item) => (
+                <button
+                  type="button"
+                  key={item.variant_id}
+                  onClick={() => setVariant(item)}
+                  aria-label={`View ${item.color} ${item.ram_gb} GB RAM ${item.storage_gb} GB storage`}
+                  className={`h-2.5 w-2.5 rounded-full ${
+                    item.variant_id === variant?.variant_id
+                      ? "bg-orange-500"
+                      : "bg-slate-300"
+                  }`}
+                />
+              ))}
+            </div>
+          )}
+
+          <div className="space-y-5 p-4 sm:p-6">
+            <section>
+              <p className="text-xs font-black uppercase tracking-wide text-orange-600">
+                {product.brands.brand_name}
+              </p>
+              <h1 className="mt-1 text-xl font-black leading-tight sm:text-2xl">
+                {product.product_name}
+              </h1>
+              <h2 className="mt-3 text-sm font-bold">Description</h2>
+              <p className="mt-1 text-sm leading-6 text-slate-600">
+                {product.description || `${product.product_name} by ${product.brands.brand_name}.`}
+              </p>
+            </section>
+
+            {variant && configurations.length > 0 && (
+              <section className="border-t border-slate-200 pt-4">
+                <h2 className="text-sm font-bold">Storage and RAM</h2>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {product.product_variants
-                    .filter((item) => item.is_active !== false)
-                    .map((item) => (
-                      <button
-                        type="button"
-                        key={item.variant_id}
-                        onClick={() => setVariant(item)}
-                        className={`rounded border px-4 py-3 text-sm ${
-                          item.variant_id === variant.variant_id
-                            ? "border-orange-500 bg-orange-50 font-bold"
-                            : "border-slate-300"
-                        }`}
-                      >
-                        {item.ram_gb} GB RAM · {item.storage_gb} GB
-                      </button>
-                    ))}
+                  {configurations.map((item) => (
+                    <button
+                      type="button"
+                      key={`${item.ram_gb}-${item.storage_gb}`}
+                      onClick={() => {
+                        const nextVariant =
+                          activeVariants.find(
+                            (candidate) =>
+                              candidate.ram_gb === item.ram_gb &&
+                              candidate.storage_gb === item.storage_gb,
+                          ) ?? item;
+                        setVariant(nextVariant);
+                      }}
+                      className={`rounded-md border px-3 py-2 text-xs font-medium sm:text-sm ${
+                        selectedConfiguration ===
+                        `${item.ram_gb}-${item.storage_gb}`
+                          ? "border-sky-500 bg-sky-50 text-sky-800"
+                          : "border-slate-300"
+                      }`}
+                    >
+                      {item.storage_gb} GB + {item.ram_gb} GB
+                    </button>
+                  ))}
                 </div>
-              </div>
+              </section>
             )}
+
+            {availableColors.length > 0 && (
+              <section className="border-t border-slate-200 pt-4">
+                <h2 className="text-sm font-bold">Color: {variant?.color}</h2>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {availableColors.map((item) => (
+                    <button
+                      type="button"
+                      key={item.variant_id}
+                      onClick={() => setVariant(item)}
+                      className={`rounded-md border px-3 py-2 text-xs sm:text-sm ${
+                        item.variant_id === variant?.variant_id
+                          ? "border-sky-500 bg-sky-50 font-bold text-sky-800"
+                          : "border-slate-300"
+                      }`}
+                    >
+                      {item.color}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
             {variant && (
-              <div className="mt-6">
+              <section className="border-t border-slate-200 pt-4">
+                <span className="inline-block border border-orange-500 px-2 py-1 text-xs font-bold text-orange-700">
+                  Arudhra&apos;s price
+                </span>
                 {variant.mrp_price && variant.mrp_price > variant.price && (
-                  <p className="text-lg text-slate-500 line-through">
-                    ₹{variant.mrp_price.toLocaleString("en-IN")}
+                  <p className="mt-2 text-sm text-slate-500 line-through">
+                    MRP ₹{variant.mrp_price.toLocaleString("en-IN")}
                   </p>
                 )}
-                <div className="mt-1 flex items-baseline gap-3">
-                  <p className="text-4xl font-black">
+                <div className="flex flex-wrap items-baseline gap-x-3">
+                  <p className="text-3xl font-black sm:text-4xl">
                     ₹{variant.price.toLocaleString("en-IN")}
                   </p>
                   {discount > 0 && (
-                    <p className="font-bold text-green-700">{discount}% off</p>
+                    <p className="text-sm font-bold text-green-700">
+                      Save ₹{(variant.mrp_price! - variant.price).toLocaleString("en-IN")} ({discount}% off)
+                    </p>
                   )}
                 </div>
-                <p className="mt-2 text-sm text-slate-500">
-                  {variant.color} · Stock: {variant.stock_quantity}
+                <p className="mt-1 text-xs text-slate-500">
+                  {variant.stock_quantity > 0
+                    ? `${variant.stock_quantity} in stock`
+                    : "Currently out of stock"}
                 </p>
-              </div>
+              </section>
             )}
-            {product.description && (
-              <div className="mt-6 border-t border-slate-200 pt-5">
-                <h2 className="font-bold">Description</h2>
-                <p className="mt-2 text-sm leading-6 text-slate-600">
-                  {product.description}
-                </p>
-              </div>
-            )}
-            <div className="mt-8 grid grid-cols-2 gap-3">
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {variant && (
                 <>
                   <AddToCartButton
@@ -179,6 +265,7 @@ export function ProductDetails() {
                       mrpPrice: variant.mrp_price ?? variant.price,
                     }}
                     disabled={variant.stock_quantity <= 0}
+                    className="w-full rounded-full bg-green-700 px-4 py-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-50"
                   />
                   <BuyNowButton
                     item={{
@@ -193,12 +280,13 @@ export function ProductDetails() {
                       mrpPrice: variant.mrp_price ?? variant.price,
                     }}
                     disabled={variant.stock_quantity <= 0}
+                    className="w-full rounded-full bg-orange-600 px-4 py-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-50"
                   />
                 </>
               )}
             </div>
           </div>
-        </div>
+        </article>
       </div>
     </main>
   );

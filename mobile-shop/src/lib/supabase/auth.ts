@@ -1,15 +1,25 @@
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
 
-export function signInWithGoogle(nextPath = "/") {
-  const callbackUrl = new URL("/auth/callback", window.location.origin);
+export function getAuthCallbackUrl(nextPath = "/") {
+  const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const isLocalDevelopment =
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
+  const siteOrigin = isLocalDevelopment
+    ? window.location.origin
+    : configuredSiteUrl || window.location.origin;
+  const callbackUrl = new URL("/auth/callback", siteOrigin);
   callbackUrl.searchParams.set("next", nextPath);
+  return callbackUrl.toString();
+}
 
+export function signInWithGoogle(nextPath = "/") {
   const supabase = createClient();
   return supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: callbackUrl.toString(),
+      redirectTo: getAuthCallbackUrl(nextPath),
       queryParams: {
         prompt: "select_account",
       },

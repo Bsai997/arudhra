@@ -133,13 +133,6 @@ export default function LoginPage() {
       <section className="mx-auto grid w-full max-w-6xl overflow-hidden rounded-[28px] bg-white shadow-xl sm:rounded-[36px] lg:min-h-[680px] lg:grid-cols-[1.05fr_.95fr]">
         <div className="relative flex h-[280px] flex-col items-center justify-center overflow-hidden bg-[#f26522] px-5 text-center sm:h-[340px] lg:h-auto lg:min-h-[680px]">
           <div className="auth-star absolute -top-14 left-1/2 h-[390px] w-[390px] -translate-x-1/2 bg-yellow-300 sm:h-[460px] sm:w-[460px] lg:h-[560px] lg:w-[560px]" />
-          <Link
-            href="/"
-            aria-label="Back to Arudhra Mobiles"
-            className="absolute left-5 top-5 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/10 text-2xl text-white"
-          >
-            ‹
-          </Link>
           <Image
             src={logo}
             alt="Chala happy ga undandi"

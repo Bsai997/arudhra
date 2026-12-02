@@ -38,6 +38,21 @@ a {
   );
 }
 
+.product-deal-star {
+  clip-path: polygon(
+    50% 0%,
+    61% 34%,
+    98% 35%,
+    68% 57%,
+    79% 94%,
+    50% 72%,
+    21% 94%,
+    32% 57%,
+    2% 35%,
+    39% 34%
+  );
+}
+
 .auth-field {
   width: 100%;
   border: 1px solid #fb7a42;
