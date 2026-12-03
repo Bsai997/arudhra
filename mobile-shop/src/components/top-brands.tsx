@@ -4,6 +4,14 @@ import { useEffect, useState } from "react";
 import { AllMobiles, type Brand } from "@/components/all-mobiles";
 import { createClient } from "@/lib/supabase/client";
 
+const brandOrder = ["apple", "samsung", "realme", "oneplus", "motorola", "vivo", "xiaomi", "huawei", "tecno", "infinix"];
+const circularLogos = new Set(["xiaomi", "tecno", "infinix"]);
+
+function brandPosition(name: string) {
+  const position = brandOrder.indexOf(name.trim().toLowerCase());
+  return position < 0 ? brandOrder.length : position;
+}
+
 export function TopBrands() {
   const [brands, setBrands] = useState<Brand[]>([]);
   const [selectedBrandId, setSelectedBrandId] = useState<number | null>(null);
@@ -26,6 +34,7 @@ export function TopBrands() {
             is_active,
             product_variants (
               variant_id,
+              color,
               ram_gb,
               storage_gb,
               price,
@@ -41,7 +50,7 @@ export function TopBrands() {
       if (error) {
         console.error("Unable to load brands:", error.message);
       } else {
-        setBrands((data as Brand[]) ?? []);
+        setBrands(((data as Brand[]) ?? []).sort((a, b) => brandPosition(a.brand_name) - brandPosition(b.brand_name)));
       }
 
       setLoading(false);
@@ -71,22 +80,22 @@ export function TopBrands() {
         onShowAll={() => setSelectedBrandId(null)}
       />
 
-      <section className="mt-5 rounded-2xl bg-white px-4 py-6">
-        <h2 className="mb-5 text-center text-xl font-black">Top Brands</h2>
+      <section id="brands" className="mt-5 py-3">
+        <h2 className="mb-2 text-center text-xl font-semibold sm:text-3xl">Top Brand in ARUDRA Mobiles</h2>
 
         {loading ? (
           <p className="text-center text-sm text-slate-500">Loading brands...</p>
         ) : brands.length === 0 ? (
           <p className="text-center text-sm text-slate-500">No brands available.</p>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+          <div className="grid grid-cols-5 gap-1 sm:gap-4">
             {brands.map((brand) => (
               <button
                 type="button"
                 key={brand.brand_id}
                 onClick={() => selectBrand(brand.brand_id)}
                 aria-pressed={selectedBrandId === brand.brand_id}
-                className={`flex h-35 items-center justify-center rounded-xl  bg-white p-3 transition hover:border-orange-400 hover:shadow-md ${
+                className={`flex h-14 min-w-0 items-center justify-center rounded-xl p-1 transition hover:bg-orange-50 sm:h-24 sm:p-2 ${
                   selectedBrandId === brand.brand_id
                     ? "border-orange-500 ring-2 ring-orange-100"
                     : "border-slate-200"
@@ -97,7 +106,7 @@ export function TopBrands() {
                   <img
                     src={brand.logo_url}
                     alt={brand.brand_name}
-                    className="max-h-25 max-w-full object-contain border-radius: 90px rounded-full"
+                    className={circularLogos.has(brand.brand_name.trim().toLowerCase()) ? "aspect-square h-full max-w-full rounded-full object-contain" : "max-h-[75%] max-w-full object-contain"}
                     onError={() =>
                       setBrokenLogoIds((current) => {
                         const next = new Set(current);
@@ -107,7 +116,7 @@ export function TopBrands() {
                     }
                   />
                 ) : (
-                  <span className="font-black">{brand.brand_name}</span>
+                  <span className="text-[clamp(.55rem,2.4vw,1rem)] font-bold">{brand.brand_name}</span>
                 )}
               </button>
             ))}
