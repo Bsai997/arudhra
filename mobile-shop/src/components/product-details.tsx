@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { AddToCartButton, BuyNowButton } from "@/components/product-actions";
+import { RelatedProducts } from "@/components/related-products";
 
 type Variant = {
   variant_id: number;
@@ -22,7 +23,8 @@ type Product = {
   product_id: number;
   product_name: string;
   description: string | null;
-  brands: { brand_name: string };
+  brand_id: number;
+  brands: { brand_id: number; brand_name: string };
   product_variants: Variant[];
 };
 
@@ -45,7 +47,8 @@ export function ProductDetails() {
           product_id,
           product_name,
           description,
-          brands (brand_name),
+          brand_id,
+          brands (brand_id, brand_name),
           product_variants (
             variant_id,
             ram_gb,
@@ -319,6 +322,12 @@ export function ProductDetails() {
             </div>
           </div>
         </article>
+        <RelatedProducts
+          key={`${product.brand_id}-${product.product_id}`}
+          brandId={product.brand_id}
+          brandName={product.brands.brand_name}
+          currentProductId={product.product_id}
+        />
       </div>
     </main>
   );

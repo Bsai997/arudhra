@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { AuthModal } from "@/components/auth-modal";
 import { CartMenu } from "@/components/cart-menu";
 import { ProfileMenu } from "@/components/profile-menu";
@@ -18,15 +19,17 @@ export default function Home() {
         <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto] items-center gap-2.5 px-4 py-2 md:grid-cols-[1fr_1.3fr_1fr] md:px-8">
           <a href="#home" className="flex items-center gap-2 font-bold tracking-tight">
             <Image src="/favicon.ico" width={32} height={32} alt="" />
-            Arudhra Mobiles
+            Arudra Mobiles
           </a>
           <label className="order-last col-span-2 flex items-center gap-2 rounded-full border border-neutral-300 bg-neutral-50 px-4 md:order-none md:col-span-1">
             <span className="sr-only">Search mobiles</span>
-            <input type="search" className="min-w-0 flex-1 py-1.5 text-sm" placeholder="Search in Arudhra Mobiles" />
+            <input type="search" className="min-w-0 flex-1 py-1.5 text-sm" placeholder="Search in Arudra Mobiles" />
             <span aria-hidden="true">⌕</span>
           </label>
           <div className="flex items-center justify-end gap-3">
-            <a href="#contact" className="hidden text-xs sm:block">Store location</a>
+            <Link href="/my-orders" className="whitespace-nowrap text-xs font-semibold hover:text-orange-700">
+              My Orders
+            </Link>
             <CartMenu />
             <ProfileMenu />
           </div>
@@ -54,7 +57,7 @@ export default function Home() {
 
       <footer className="bg-[#201109] text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-5 px-4 py-5 md:px-8">
-          <section id="about"><h2 className="font-bold">Arudhra Mobiles</h2><p className="mt-1 text-sm text-neutral-300">Mobile phones and accessories</p></section>
+          <section id="about"><h2 className="font-bold">Arudra Mobiles</h2><p className="mt-1 text-sm text-neutral-300">Mobile phones and accessories</p></section>
           <section id="contact"><h2 className="font-bold">Store location</h2><p className="mt-1 text-sm text-neutral-300">India · 534202</p></section>
         </div>
       </footer>
