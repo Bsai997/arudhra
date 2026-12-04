@@ -1,9 +1,42 @@
 "use client";
 
 import Link from "next/link";
+import Script from "next/script";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+
+type RazorpayPaymentResponse = {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+};
+
+type RazorpayCheckoutOptions = {
+  key: string;
+  amount: number;
+  currency: string;
+  name: string;
+  order_id: string;
+  prefill: { name: string; contact: string };
+  theme: { color: string };
+  modal: { ondismiss: () => void };
+  handler: (response: RazorpayPaymentResponse) => void | Promise<void>;
+};
+
+type RazorpayCheckout = {
+  open: () => void;
+  on: (
+    event: "payment.failed",
+    handler: (response: { error?: { description?: string } }) => void,
+  ) => void;
+};
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: RazorpayCheckoutOptions) => RazorpayCheckout;
+  }
+}
 
 type Address = {
   address_id: number;
@@ -37,7 +70,9 @@ export function CheckoutDetails() {
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
-  const [paymentMethod, setPaymentMethod] = useState("UPI");
+  const [paying, setPaying] = useState(false);
+  const [paymentMessage, setPaymentMessage] = useState("");
+  const [loadMessage, setLoadMessage] = useState("");
 
   useEffect(() => {
     async function loadCheckout() {
@@ -48,11 +83,16 @@ export function CheckoutDetails() {
         return;
       }
 
-      const { data: addressRows } = await supabase
+      let loadErrorMessage = "";
+      const { data: addressRows, error: addressError } = await supabase
         .from("addresses")
         .select("*")
         .eq("user_id", auth.session.user.id)
         .order("is_default", { ascending: false });
+      if (addressError) {
+        console.error("Unable to load checkout addresses:", addressError);
+        loadErrorMessage = "Unable to load your saved addresses. Please refresh and try again.";
+      }
       const savedAddresses = (addressRows as Address[]) ?? [];
       setAddresses(savedAddresses);
       setSelectedAddressId(
@@ -62,14 +102,87 @@ export function CheckoutDetails() {
       );
 
       if (searchParams.get("mode") === "cart") {
+        let localItems: CheckoutItem[] = [];
         try {
           const stored = JSON.parse(
             window.localStorage.getItem("arudhra-cart") ?? "[]",
           ) as Array<CheckoutItem>;
-          setItems(Array.isArray(stored) ? stored : []);
+          localItems = Array.isArray(stored) ? stored : [];
         } catch {
-          setItems([]);
+          loadErrorMessage =
+            "Unable to load your cart. Please return to the cart and try again.";
         }
+
+        const { data: cart, error: cartError } = await supabase
+          .from("carts")
+          .select("cart_id")
+          .eq("user_id", auth.session.user.id)
+          .maybeSingle();
+        const databaseItems: CheckoutItem[] = [];
+        if (cartError) {
+          console.error("Unable to load checkout cart:", cartError);
+          loadErrorMessage = "Unable to load your saved cart. Please refresh and try again.";
+        } else if (cart) {
+          const { data: cartRows, error: cartItemsError } = await supabase
+            .from("cart_items")
+            .select(`
+              variant_id,
+              quantity,
+              product_variants (
+                price,
+                ram_gb,
+                storage_gb,
+                image_url,
+                products (
+                  product_name,
+                  brands (brand_name)
+                )
+              )
+            `)
+            .eq("cart_id", cart.cart_id);
+
+          if (cartItemsError) {
+            console.error("Unable to load checkout cart items:", cartItemsError);
+            loadErrorMessage =
+              "Unable to load your saved cart. Please refresh and try again.";
+          } else {
+            for (const row of cartRows ?? []) {
+              const variant = row.product_variants as unknown as {
+                price: number;
+                ram_gb: number;
+                storage_gb: number;
+                image_url: string | null;
+                products: {
+                  product_name: string;
+                  brands: { brand_name: string };
+                };
+              };
+              databaseItems.push({
+                variantId: row.variant_id,
+                productName: variant.products.product_name,
+                brandName: variant.products.brands.brand_name,
+                imageUrl: variant.image_url ?? "/phone-placeholder.svg",
+                ramGb: variant.ram_gb,
+                storageGb: variant.storage_gb,
+                price: variant.price,
+                quantity: row.quantity,
+              });
+            }
+          }
+        }
+
+        const mergedItems = new Map<number, CheckoutItem>();
+        for (const item of localItems) mergedItems.set(item.variantId, item);
+        for (const item of databaseItems) {
+          const localItem = mergedItems.get(item.variantId);
+          mergedItems.set(item.variantId, {
+            ...item,
+            quantity: localItem
+              ? Math.max(localItem.quantity, item.quantity)
+              : item.quantity,
+          });
+        }
+        setItems(Array.from(mergedItems.values()));
       } else {
         const variantId = Number(searchParams.get("variant"));
         const quantity = Math.max(1, Number(searchParams.get("quantity") || 1));
@@ -117,6 +230,7 @@ export function CheckoutDetails() {
           }
         }
       }
+      if (loadErrorMessage) setLoadMessage(loadErrorMessage);
       setLoading(false);
     }
 
@@ -143,12 +257,108 @@ export function CheckoutDetails() {
     );
   }
 
+  async function handlePay() {
+    if (!selectedAddress || items.length === 0 || paying) return;
+
+    setPaying(true);
+    setPaymentMessage("");
+    try {
+      const createOrderResponse = await fetch("/api/payment/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: items.map((item) => ({
+            variantId: item.variantId,
+            quantity: item.quantity,
+          })),
+          addressId: selectedAddress.address_id,
+        }),
+      });
+      const createOrderResult = (await createOrderResponse.json()) as {
+        keyId?: string;
+        razorpayOrderId?: string;
+        amount?: number;
+        orderId?: number;
+        error?: string;
+      };
+      if (!createOrderResponse.ok) {
+        throw new Error(createOrderResult.error || "Unable to start payment.");
+      }
+      if (
+        !createOrderResult.keyId ||
+        !createOrderResult.razorpayOrderId ||
+        typeof createOrderResult.amount !== "number" ||
+        typeof createOrderResult.orderId !== "number"
+      ) {
+        throw new Error("Unable to start payment. Please try again.");
+      }
+      if (!window.Razorpay) {
+        throw new Error("Secure checkout is still loading. Please try again.");
+      }
+
+      const checkout = new window.Razorpay({
+        key: createOrderResult.keyId,
+        amount: createOrderResult.amount,
+        currency: "INR",
+        name: "Arudhra Mobiles",
+        order_id: createOrderResult.razorpayOrderId,
+        prefill: {
+          name: selectedAddress.recipient_name,
+          contact: selectedAddress.phone,
+        },
+        theme: { color: "#F26921" },
+        modal: {
+          ondismiss: () => setPaying(false),
+        },
+        handler: async (paymentResponse) => {
+          try {
+            const verifyResponse = await fetch("/api/payment/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(paymentResponse),
+            });
+            if (!verifyResponse.ok) {
+              window.alert(
+                "Your payment may still be processing. We’re checking your order status now.",
+              );
+            }
+          } catch {
+            window.alert(
+              "Your payment may still be processing. We’re checking your order status now.",
+            );
+          }
+          router.replace(`/order-success/${createOrderResult.orderId}`);
+        },
+      });
+      checkout.on("payment.failed", (paymentFailure) => {
+        setPaymentMessage(
+          paymentFailure.error?.description ||
+            "Payment could not be completed. Please try again.",
+        );
+        setPaying(false);
+      });
+      checkout.open();
+    } catch (error) {
+      setPaymentMessage(
+        error instanceof Error ? error.message : "Unable to start payment. Please try again.",
+      );
+      setPaying(false);
+    }
+  }
+
   if (loading) {
     return <main className="min-h-screen bg-slate-100 p-8">Loading checkout...</main>;
   }
 
   return (
     <main className="min-h-screen bg-slate-100">
+      <Script
+        src="https://checkout.razorpay.com/v1/checkout.js"
+        strategy="afterInteractive"
+        onError={() => {
+          setPaymentMessage("Unable to load secure checkout. Please refresh and try again.");
+        }}
+      />
       <header className="bg-white shadow-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
           <Link href="/" className="font-black">Arudhra Mobiles</Link>
@@ -261,39 +471,44 @@ export function CheckoutDetails() {
 
         <section className="rounded bg-white p-5 shadow-sm">
           <h2 className="text-lg font-bold">Payment Method</h2>
-          <div className="mt-3 space-y-2">
-            {["UPI", "Google Pay", "PhonePe", "Paytm"].map((method) => (
-              <label
-                key={method}
-                className={`flex cursor-pointer items-center gap-3 rounded border p-4 ${
-                  paymentMethod === method ? "border-orange-500" : "border-slate-200"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="payment"
-                  checked={paymentMethod === method}
-                  onChange={() => setPaymentMethod(method)}
-                />
-                <span className="font-bold">{method}</span>
-              </label>
-            ))}
-          </div>
+          <p className="mt-2 text-sm text-slate-600">
+            Pay securely with UPI, cards, netbanking or wallets
+          </p>
+          {loadMessage && (
+            <p role="alert" className="mt-3 text-sm font-medium text-red-700">
+              {loadMessage}
+            </p>
+          )}
+          {paymentMessage && (
+            <p role="alert" className="mt-3 text-sm font-medium text-red-700">
+              {paymentMessage}
+            </p>
+          )}
 
-          <div className="mt-5 flex items-center justify-between border-t border-slate-200 pt-5">
+          <div className="mt-5 flex flex-col gap-4 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm text-slate-500">Total Amount</p>
               <p className="text-2xl font-black">₹{subtotal.toLocaleString("en-IN")}</p>
             </div>
             <button
               type="button"
-              disabled={!selectedAddress || items.length === 0}
-              onClick={() => router.push("/payment")}
-              className="rounded bg-orange-600 px-8 py-4 font-black text-white disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={!selectedAddress || items.length === 0 || paying}
+              onClick={handlePay}
+              className="rounded bg-[#F26921] px-8 py-4 font-black text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Proceed to Pay
+              {paying ? "Processing..." : "Pay Now"}
             </button>
           </div>
+          {!paying && !selectedAddress && (
+            <p className="mt-3 text-right text-xs text-slate-500">
+              Add a delivery address to continue.
+            </p>
+          )}
+          {!paying && selectedAddress && items.length === 0 && (
+            <p className="mt-3 text-right text-xs text-slate-500">
+              Your cart is empty. Add an item before continuing.
+            </p>
+          )}
         </section>
       </div>
     </main>

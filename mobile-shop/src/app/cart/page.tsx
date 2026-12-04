@@ -304,6 +304,26 @@ export default function CartPage() {
 
         </section>
 
+        {ready && items.length > 0 && (
+          <section className="mt-4 flex flex-col gap-4 rounded-sm bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm text-slate-500">Cart total</p>
+              <p className="text-2xl font-black">
+                ₹
+                {items
+                  .reduce((sum, item) => sum + item.price * item.quantity, 0)
+                  .toLocaleString("en-IN")}
+              </p>
+            </div>
+            <Link
+              href="/checkout?mode=cart"
+              className="rounded-sm bg-[#F26921] px-8 py-3 text-center font-black text-white"
+            >
+              Checkout
+            </Link>
+          </section>
+        )}
+
       </div>
     </main>
   );

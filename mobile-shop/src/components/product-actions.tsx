@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 export type CartVariant = {
@@ -28,6 +29,18 @@ export function AddToCartButton({
   className = "",
   disabled = false,
 }: ActionProps) {
+  const [addedVariantId, setAddedVariantId] = useState<number | null>(null);
+  const feedbackTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (feedbackTimeout.current) {
+        clearTimeout(feedbackTimeout.current);
+      }
+    },
+    [],
+  );
+
   async function addToCart() {
     const supabase = createClient();
     const { data } = await supabase.auth.getSession();
@@ -47,6 +60,14 @@ export function AddToCartButton({
 
     window.localStorage.setItem(key, JSON.stringify(updated));
     window.dispatchEvent(new CustomEvent("cart-updated"));
+    setAddedVariantId(item.variantId);
+    if (feedbackTimeout.current) {
+      clearTimeout(feedbackTimeout.current);
+    }
+    feedbackTimeout.current = setTimeout(() => {
+      setAddedVariantId(null);
+      feedbackTimeout.current = null;
+    }, 2500);
 
     if (!data.session) {
       window.dispatchEvent(new CustomEvent("open-auth-modal"));
@@ -103,17 +124,17 @@ export function AddToCartButton({
     }
   }
 
+  const isAdded = addedVariantId === item.variantId;
+
   return (
     <button
       type="button"
       onClick={addToCart}
       disabled={disabled}
-      className={
-        className ||
-        "mt-3 w-full rounded-full bg-amber-500 py-3 text-sm font-black text-slate-950 disabled:cursor-not-allowed disabled:opacity-50"
-      }
+      className={`${className || "mt-3 w-full rounded-full bg-amber-500 py-3 text-sm font-black text-slate-950 disabled:cursor-not-allowed disabled:opacity-50"} ${isAdded ? "brightness-90" : ""}`}
+      aria-live="polite"
     >
-      Add to Cart
+      {isAdded ? "Added ✓" : "Add to Cart"}
     </button>
   );
 }

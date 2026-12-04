@@ -27,6 +27,29 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  await supabase.auth.getClaims();
+  try {
+    await supabase.auth.getClaims();
+  } catch (error) {
+    if (
+      typeof error !== "object" ||
+      error === null ||
+      !("name" in error) ||
+      error.name !== "AuthApiError" ||
+      !("code" in error) ||
+      error.code !== "refresh_token_not_found"
+    ) {
+      throw error;
+    }
+
+    const response = NextResponse.next({ request });
+    for (const { name } of request.cookies.getAll()) {
+      if (/^sb-.+-auth-token(?:\.\d+)?$/.test(name)) {
+        request.cookies.delete(name);
+        response.cookies.set(name, "", { path: "/", maxAge: 0 });
+      }
+    }
+    return response;
+  }
+
   return response;
 }
