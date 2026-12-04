@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -35,9 +36,9 @@ export function ProfileMenu() {
         onClick={() =>
           window.dispatchEvent(new CustomEvent("open-auth-modal"))
         }
-        className="rounded-full border border-slate-300 px-3 py-2 text-xs font-bold"
+        aria-label="Sign in" className="grid size-9 place-items-center rounded-full hover:bg-orange-50"
       >
-        Sign in
+        <Image src="/promotions/mascot.png" width={28} height={28} alt="" />
       </button>
     );
   }
@@ -57,7 +58,7 @@ export function ProfileMenu() {
           referrerPolicy="no-referrer"
         />
       ) : (
-        <span aria-hidden="true" className="text-lg">👤</span>
+        <Image src="/promotions/mascot.png" width={28} height={28} alt="" />
       )}
     </Link>
   );
