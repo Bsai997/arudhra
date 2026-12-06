@@ -131,7 +131,7 @@ export function ProductDetails() {
     <main className="min-h-screen bg-[#f5f5f5]">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-5xl px-4 py-4">
-          <Link href="/" className="font-black">Arudhra Mobiles</Link>
+          <Link href="/" className="font-black">Arudra Mobiles</Link>
         </div>
       </header>
 
@@ -210,7 +210,7 @@ export function ProductDetails() {
               <h1 className="mt-1 text-xl font-black leading-tight sm:text-2xl">
                 {product.product_name}
               </h1>
-              <h2 className="mt-3 text-sm font-bold">Description</h2>
+              {/* <h2 className="mt-3 text-sm font-bold">Description</h2> */}
               <p className="mt-1 text-sm leading-6 text-slate-600">
                 {product.description ||
                   `${product.product_name} by ${product.brands.brand_name}.`}
@@ -271,9 +271,20 @@ export function ProductDetails() {
 
             {variant && (
               <section className="border-t border-slate-200 pt-4">
-                <span className="inline-block border border-orange-500 px-2 py-1 text-xs font-bold text-orange-700">
-                  Arudhra&apos;s price
-                </span>
+                <div className="relative mb-4 h-[64px] w-[240px]">
+                  <span
+                    className="absolute left-0 top-[22px] h-[36px] w-[234px] bg-[#F26921]"
+                    aria-hidden="true"
+                  />
+                  <span className="absolute left-[6px] top-[15px] flex h-[36px] w-[226px] items-center justify-center whitespace-nowrap bg-[#FFE500] font-bold text-[20px] leading-none text-[#067E06]">
+                    Tempting Price
+                  </span>
+                  <span
+                    className="absolute left-0 top-0 flex h-[30px] w-[104px] rotate-[2.21deg] items-center justify-center whitespace-nowrap font-bold text-[16px] leading-[30px] tracking-[0.03em] text-white [-webkit-text-stroke:4px_#F26921] [paint-order:stroke_fill]"
+                  >
+                    Arudra&apos;s
+                  </span>
+                </div>
                 {savings > 0 && (
                   <p className="mt-2 text-sm text-slate-500 line-through">
                     MRP ₹{variant.mrp_price!.toLocaleString("en-IN")}
