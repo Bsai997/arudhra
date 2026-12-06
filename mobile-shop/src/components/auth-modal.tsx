@@ -23,7 +23,9 @@ export function AuthModal() {
 
       const dismissed = window.localStorage.getItem("auth-popup-dismissed");
       if (!dismissed) {
-        timer = window.setTimeout(() => setOpen(true), 7000);
+        timer = window.setTimeout(() => {
+          if (window.location.pathname === "/") setOpen(true);
+        }, 7000);
       }
     }
 

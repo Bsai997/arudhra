@@ -220,18 +220,9 @@ export default function MyOrdersPage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-slate-100 text-slate-900">
-      <header className="bg-white shadow-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <Link href="/" className="font-black">Arudhra Mobiles</Link>
-          <Link href="/" className="text-sm font-semibold text-orange-700 hover:underline">
-            Continue shopping
-          </Link>
-        </div>
-      </header>
-
+    <main className="min-h-screen bg-[#fcfaf7] text-stone-950">
       <div className="mx-auto max-w-5xl px-4 py-6">
-        <h1 className="mb-5 text-2xl font-black">My Orders</h1>
+        <h1 className="mb-5 text-3xl font-bold tracking-tight">My Orders</h1>
 
         {loading ? (
           <p className="rounded bg-white p-6 text-slate-600">Loading your orders...</p>
@@ -240,33 +231,36 @@ export default function MyOrdersPage() {
             {errorMessage}
           </p>
         ) : !signedIn ? (
-          <section className="rounded bg-white p-8 text-center shadow-sm">
+          <section className="rounded-2xl border border-stone-200 bg-white p-8 text-center shadow-sm sm:p-12">
             <h2 className="text-xl font-bold">Sign in to view your orders</h2>
             <p className="mt-2 text-sm text-slate-600">
               Your order history is available after you sign in.
             </p>
             <Link
               href="/login"
-              className="mt-5 inline-block rounded bg-[#F26921] px-6 py-3 font-bold text-white"
+              className="mt-5 inline-block rounded-full bg-[#C3440A] px-6 py-3 font-bold text-white"
             >
               Sign in
             </Link>
           </section>
         ) : orders.length === 0 ? (
-          <section className="rounded bg-white p-8 text-center shadow-sm">
+          <section className="rounded-2xl border border-stone-200 bg-white p-8 text-center shadow-sm sm:p-12">
+            <div className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-orange-50 text-orange-800">
+              <svg aria-hidden="true" width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="m3 7 9-4 9 4v10l-9 4-9-4zm0 0 9 4 9-4m-9 4v10m-4-16 9 4" /></svg>
+            </div>
             <h2 className="text-xl font-bold">No orders yet</h2>
             <p className="mt-2 text-sm text-slate-600">
               Your completed and current orders will appear here.
             </p>
-            <Link href="/" className="mt-5 inline-block font-semibold text-orange-700 underline">
-              Browse mobiles
+            <Link href="/#brand-mobiles" className="mt-5 inline-flex rounded-full bg-[#C3440A] px-6 py-3 font-semibold text-white hover:bg-[#AA3807]">
+              Start shopping
             </Link>
           </section>
         ) : (
           <div className="space-y-4">
             {orders.map((order) => (
-              <article key={order.order_id} className="overflow-hidden rounded bg-white shadow-sm">
-                <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
+              <article key={order.order_id} className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
+                <header className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-[#fffaf5] p-4">
                   <div>
                     <h2 className="font-bold">{order.order_number}</h2>
                     <p className="mt-1 text-xs text-slate-500">
@@ -279,11 +273,11 @@ export default function MyOrdersPage() {
                         : "Date unavailable"}
                     </p>
                   </div>
-                  <div className="flex gap-2 text-xs font-semibold capitalize">
-                    <span className="rounded bg-orange-50 px-2 py-1 text-orange-800">
+                  <div className="flex flex-wrap gap-2 text-xs font-semibold capitalize">
+                    <span className="rounded-full bg-orange-50 px-2 py-1 text-orange-800">
                       {statusLabel(order.order_status)}
                     </span>
-                    <span className="rounded bg-slate-100 px-2 py-1 text-slate-700">
+                    <span className="rounded-full bg-slate-100 px-2 py-1 text-slate-700">
                       Payment: {statusLabel(order.payment_status)}
                     </span>
                   </div>

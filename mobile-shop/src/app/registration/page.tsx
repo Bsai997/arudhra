@@ -210,7 +210,7 @@ export default function RegistrationPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 p-3 sm:p-6 lg:p-8">
+    <main className="min-h-screen bg-slate-100 p-3 sm:p-6 lg:p-8">
       <section className="mx-auto grid w-full max-w-6xl overflow-hidden rounded-[28px] bg-white shadow-xl sm:rounded-[36px] lg:min-h-[680px] lg:grid-cols-[.8fr_1.2fr]">
         <div className="relative flex h-[210px] flex-col justify-center overflow-hidden bg-gradient-to-br from-[#f26522] via-orange-500 to-amber-400 px-7 text-white sm:h-[250px] lg:h-auto lg:min-h-[680px] lg:px-12">
           <span aria-hidden="true" className="absolute -bottom-24 -right-20 h-80 w-80 rounded-full border-[34px] border-white/15" />

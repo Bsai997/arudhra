@@ -347,11 +347,11 @@ export function CheckoutDetails() {
   }
 
   if (loading) {
-    return <main className="min-h-screen bg-slate-100 p-8">Loading checkout...</main>;
+    return <main className="min-h-screen bg-[#fcfaf7] p-8">Loading checkout...</main>;
   }
 
   return (
-    <main className="min-h-screen bg-slate-100">
+    <main className="min-h-screen bg-[#fcfaf7]">
       <Script
         src="https://checkout.razorpay.com/v1/checkout.js"
         strategy="afterInteractive"
@@ -359,15 +359,9 @@ export function CheckoutDetails() {
           setPaymentMessage("Unable to load secure checkout. Please refresh and try again.");
         }}
       />
-      <header className="bg-white shadow-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <Link href="/" className="font-black">Arudhra Mobiles</Link>
-          <span className="text-sm font-bold text-slate-500">Secure Checkout</span>
-        </div>
-      </header>
-
       <div className="mx-auto max-w-6xl px-4 py-6">
-        <section className="mb-4 rounded bg-white shadow-sm">
+        <h1 className="mb-4 text-2xl font-bold tracking-tight">Checkout</h1>
+        <section className="mb-4 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
           <h2 className="border-b border-slate-200 p-5 text-lg font-bold">Order Summary</h2>
           {items.length === 0 ? (
             <p className="p-5 text-sm text-slate-500">No items found.</p>
@@ -378,7 +372,7 @@ export function CheckoutDetails() {
                 className="grid gap-4 border-b border-slate-200 p-5 sm:grid-cols-[140px_1fr_auto]"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.imageUrl} alt={item.productName} className="h-32 w-full object-contain" />
+                <img src={item.imageUrl} alt={item.productName} className="h-28 w-full rounded-xl bg-[#fdf1e9] p-2 object-contain" />
                 <div>
                   <h3 className="font-bold">{item.brandName} {item.productName}</h3>
                   <p className="mt-2 text-sm text-slate-500">
@@ -389,7 +383,7 @@ export function CheckoutDetails() {
                     <button
                       type="button"
                       onClick={() => updateQuantity(item.variantId, -1)}
-                      className="h-8 w-8 rounded-full border border-slate-300"
+                      className="size-10 rounded-full border border-stone-300 hover:bg-orange-50"
                       aria-label="Decrease quantity"
                     >
                       −
@@ -398,7 +392,7 @@ export function CheckoutDetails() {
                     <button
                       type="button"
                       onClick={() => updateQuantity(item.variantId, 1)}
-                      className="h-8 w-8 rounded-full border border-slate-300"
+                      className="size-10 rounded-full border border-stone-300 hover:bg-orange-50"
                       aria-label="Increase quantity"
                     >
                       +
@@ -415,20 +409,20 @@ export function CheckoutDetails() {
         </section>
 
         {!selectedAddress && (
-          <section className="mb-4 rounded bg-white p-5 shadow-sm">
-            <h1 className="text-lg font-bold">Delivery Address</h1>
+          <section className="mb-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+            <h2 className="text-lg font-bold">Delivery address</h2>
             <p className="mt-2 text-sm text-slate-500">No saved address found.</p>
-            <Link href="/profile" className="mt-4 inline-block rounded bg-orange-500 px-5 py-3 font-bold text-white">
+            <Link href="/profile" className="mt-4 inline-block rounded-xl bg-[#C3440A] px-5 py-3 font-bold text-white">
               Add Address
             </Link>
           </section>
         )}
 
         {selectedAddress && (
-          <section className="mb-4 rounded bg-white p-5 shadow-sm">
+          <section className="mb-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
             <div className="flex items-start justify-between">
               <div>
-                <h1 className="text-lg font-bold">Delivery Address</h1>
+                <h2 className="text-lg font-bold">Delivery address</h2>
                 {addresses.map((address) => (
                   <label
                     key={address.address_id}
@@ -447,7 +441,7 @@ export function CheckoutDetails() {
                     <div className="text-sm">
                       <strong>{address.recipient_name}</strong>
                       {address.is_default && (
-                        <span className="ml-2 rounded bg-slate-100 px-2 py-1 text-xs">DEFAULT</span>
+                        <span className="ml-2 rounded bg-[#fcfaf7] px-2 py-1 text-xs">DEFAULT</span>
                       )}
                       <p className="mt-2">
                         {address.address_line1}
@@ -462,14 +456,14 @@ export function CheckoutDetails() {
                   </label>
                 ))}
               </div>
-              <Link href="/profile" className="text-sm font-bold text-blue-600">
+              <Link href="/profile" className="text-sm font-bold text-orange-800">
                 Manage
               </Link>
             </div>
           </section>
         )}
 
-        <section className="rounded bg-white p-5 shadow-sm">
+        <section className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
           <h2 className="text-lg font-bold">Payment Method</h2>
           <p className="mt-2 text-sm text-slate-600">
             Pay securely with UPI, cards, netbanking or wallets
@@ -494,7 +488,7 @@ export function CheckoutDetails() {
               type="button"
               disabled={!selectedAddress || items.length === 0 || paying}
               onClick={handlePay}
-              className="rounded bg-[#F26921] px-8 py-4 font-black text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl bg-[#C3440A] px-8 py-4 font-bold text-white hover:bg-[#AA3807] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {paying ? "Processing..." : "Pay Now"}
             </button>
