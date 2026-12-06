@@ -52,6 +52,51 @@ export default function LoginPage() {
       setEmail(verifiedEmail);
       setPhone(requestedPhone);
 
+      if (method === "google-direct") {
+        const identityError = await verifyProfileIdentity(user, verifiedEmail);
+        if (!active) return;
+        if (identityError) {
+          const { error } = await supabase.auth.signOut();
+          if (!active) return;
+          const displayMessage =
+            identityError === "Your signed-in email was not found in your profile."
+              ? "User not found. Please register."
+              : identityError;
+          setMessage(
+            error
+              ? `${displayMessage} Sign-out failed: ${error.message}`
+              : displayMessage,
+          );
+          return;
+        }
+
+        const { data: profile, error: profileError } = await supabase
+          .from("profiles")
+          .select("phone")
+          .eq("id", user.id)
+          .maybeSingle();
+        if (!active) return;
+        if (profileError || !profile?.phone || normalizePhone(profile.phone).length !== 10) {
+          if (profileError) {
+            console.error("Unable to verify saved phone number:", profileError);
+          }
+          const { error } = await supabase.auth.signOut();
+          if (!active) return;
+          const displayMessage = profileError
+            ? "Unable to verify your saved phone number. Please try again."
+            : "Your account needs a valid saved phone number. Please sign in with email and phone or update your profile.";
+          setMessage(
+            error
+              ? `${displayMessage} Sign-out failed: ${error.message}`
+              : displayMessage,
+          );
+          return;
+        }
+
+        router.replace("/");
+        return;
+      }
+
       if (!method && !requestedEmail && !requestedPhone) {
         router.replace("/");
         return;
@@ -128,6 +173,21 @@ export default function LoginPage() {
     }
   }
 
+  async function continueWithGoogle() {
+    setBusy(true);
+    setMessage("");
+    window.sessionStorage.removeItem(pendingEmailKey);
+    window.sessionStorage.removeItem(pendingPhoneKey);
+    window.sessionStorage.setItem(pendingMethodKey, "google-direct");
+
+    const { error } = await startGoogleSignIn("/login");
+    if (error) {
+      window.sessionStorage.removeItem(pendingMethodKey);
+      setBusy(false);
+      setMessage(error.message);
+    }
+  }
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-100 p-3 sm:p-6 lg:p-8">
       <section className="mx-auto grid w-full max-w-6xl overflow-hidden rounded-[28px] bg-white shadow-xl sm:rounded-[36px] lg:min-h-[680px] lg:grid-cols-[1.05fr_.95fr]">
@@ -154,7 +214,7 @@ export default function LoginPage() {
               Login to Arudhra
             </h1>
             <p className="mt-3 text-sm leading-6 text-slate-500">
-              Verify with Google, then match the email and phone saved on your profile.
+              Enter the email and phone number saved on your account to continue with Google.
             </p>
 
             <form
@@ -208,7 +268,7 @@ export default function LoginPage() {
                 disabled={busy}
                 className="w-full rounded-full bg-[#f26522] px-5 py-4 text-sm font-bold text-white transition hover:bg-orange-600 disabled:cursor-wait disabled:opacity-60"
               >
-                {busy ? "Connecting to Google..." : "Login now"}
+                {busy ? "Redirecting to Google..." : "Login now"}
               </button>
             </form>
 
@@ -220,11 +280,14 @@ export default function LoginPage() {
 
             <button
               type="button"
-              onClick={loginWithGoogle}
+              onClick={continueWithGoogle}
               disabled={busy}
               className="flex w-full items-center justify-center gap-3 rounded-full border border-slate-300 bg-white px-5 py-3.5 text-sm font-bold text-slate-800 transition hover:bg-slate-50 disabled:cursor-wait disabled:opacity-60"
             >
-              <span aria-hidden="true" className="rounded-full bg-white px-2 py-0.5 text-base font-black text-blue-600">
+              <span
+                aria-hidden="true"
+                className="rounded-full bg-white px-2 py-0.5 text-base font-black text-blue-600"
+              >
                 G
               </span>
               {busy ? "Connecting to Google..." : "Continue with Google"}
