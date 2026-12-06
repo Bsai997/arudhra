@@ -79,9 +79,10 @@ function ProductCard({ product, variant, featured = false }: {
         <div className="mt-auto pt-1">
           {variant && mrp != null && mrp > variant.price && <p className="text-xs text-neutral-600 line-through">{currency.format(mrp)}</p>}
           {variant && (featured || (mrp != null && mrp > variant.price)) && (
-            <span className="my-0.5 inline-block rounded bg-[#FF681F] px-1.5 text-xs font-semibold text-[#201109]">Arudhra&apos;s Price</span>
-          )}
-          <p className="text-lg font-bold leading-tight tracking-tight tabular-nums text-[#007A20] sm:text-2xl">{variant ? currency.format(variant.price) : "Unavailable"}</p>
+            <span className="my-0.5 inline-flex h-[21px] w-[94px] items-center justify-center whitespace-nowrap rounded-[10px] border border-[#F26921] bg-[wh] text-xs font-semibold text-[#F26921]">
+              Arudra&apos;s price
+            </span>)}
+          <p className="text-lg font-bold leading-tight tracking-tight tabular-nums text-[black] sm:text-2xl">{variant ? currency.format(variant.price) : "Unavailable"}</p>
           {variant && mrp != null && mrp > variant.price && (
             <p className="text-xs font-semibold text-green-800">Save {currency.format(mrp - variant.price)}</p>
           )}
@@ -183,20 +184,20 @@ export function AllMobiles({ brands, loading, selectedBrand, onShowAll }: {
           <button className="catalog-apply" type="submit">Apply filters</button>
           {filtering && <Link href="/#brand-mobiles" className="self-center text-sm font-semibold text-orange-800 underline">Clear filters</Link>}
         </form>
-        {!loading && <p className="mb-3 text-sm text-stone-600">{visible.length} {visible.length === 1 ? "mobile" : "mobiles"} in the displayed catalog</p>}
+        {/* {!loading && <p className="mb-3 text-sm text-stone-600">{visible.length} {visible.length === 1 ? "mobile" : "mobiles"} in the displayed catalog</p>} */}
         <div className="grid min-w-0 grid-cols-[minmax(76px,min(22%,11rem))_minmax(0,1fr)] gap-2 sm:gap-4">
-        <a href="#deals" aria-label="Shop top offers" data-reveal="pending" data-reveal-delay="section" className="self-start rounded-xl focus-visible:outline-2 focus-visible:outline-orange-700">
-          <Image src="/promotions/top-discounts.png" alt="" width={560} height={960} sizes="22vw" className="h-auto w-full" />
-        </a>
-        <div className="min-w-0">
-          {selectedBrand && <div className="mb-2 flex items-center justify-between gap-2">
-            <h2 className="font-semibold">{selectedBrand.brand_name} Mobiles</h2>
-            <button type="button" onClick={onShowAll} className="text-sm text-orange-800 underline">Show all</button>
-          </div>}
-          {visible.length > 0 ? <div role="region" tabIndex={0} aria-label="Scrollable product cards" className="flex snap-x gap-2 overflow-x-auto px-1 pt-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-3">
-            {visible.map((product) => <ProductCard key={product.product_id} product={product} variant={product.variant} />)}
-          </div> : <p className="p-4 text-sm text-neutral-600">{loading ? "Loading mobiles…" : "No mobiles match. Try clearing your filters."}</p>}
-        </div>
+          <a href="#deals" aria-label="Shop top offers" data-reveal="pending" data-reveal-delay="section" className="self-start rounded-xl focus-visible:outline-2 focus-visible:outline-orange-700">
+            <Image src="/promotions/top-discounts.png" alt="" width={560} height={960} sizes="22vw" className="h-auto w-full" />
+          </a>
+          <div className="min-w-0">
+            {selectedBrand && <div className="mb-2 flex items-center justify-between gap-2">
+              <h2 className="font-semibold">{selectedBrand.brand_name} Mobiles</h2>
+              <button type="button" onClick={onShowAll} className="text-sm text-orange-800 underline">Show all</button>
+            </div>}
+            {visible.length > 0 ? <div role="region" tabIndex={0} aria-label="Scrollable product cards" className="flex snap-x gap-2 overflow-x-auto px-1 pt-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-3">
+              {visible.map((product) => <ProductCard key={product.product_id} product={product} variant={product.variant} />)}
+            </div> : <p className="p-4 text-sm text-neutral-600">{loading ? "Loading mobiles…" : "No mobiles match. Try clearing your filters."}</p>}
+          </div>
         </div>
       </section>
     </>

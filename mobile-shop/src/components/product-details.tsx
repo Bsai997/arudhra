@@ -68,8 +68,8 @@ export function ProductDetails() {
         setProduct(loaded);
         setVariant(
           loaded.product_variants.find((item) => item.is_active !== false) ??
-            loaded.product_variants[0] ??
-            null,
+          loaded.product_variants[0] ??
+          null,
         );
       }
       setLoading(false);
@@ -113,16 +113,16 @@ export function ProductDetails() {
 
   const cartItem = variant
     ? {
-        variantId: variant.variant_id,
-        productId: product.product_id,
-        productName: product.product_name,
-        brandName: product.brands.brand_name,
-        imageUrl: variant.image_url ?? "/phone-placeholder.svg",
-        ramGb: variant.ram_gb,
-        storageGb: variant.storage_gb,
-        price: variant.price,
-        mrpPrice: variant.mrp_price ?? variant.price,
-      }
+      variantId: variant.variant_id,
+      productId: product.product_id,
+      productName: product.product_name,
+      brandName: product.brands.brand_name,
+      imageUrl: variant.image_url ?? "/phone-placeholder.svg",
+      ramGb: variant.ram_gb,
+      storageGb: variant.storage_gb,
+      price: variant.price,
+      mrpPrice: variant.mrp_price ?? variant.price,
+    }
     : null;
 
   return (
@@ -133,13 +133,13 @@ export function ProductDetails() {
             {/* ===== Hero card ===== */}
             <div className="p-3 md:p-0">
               <div className="relative h-72 overflow-hidden rounded-2xl bg-[#fdf1e9] sm:h-96 lg:h-[480px]">
-              {/* Phone image */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={variant?.image_url || "/phone-placeholder.svg"}
-                alt={product.product_name}
-                className="absolute inset-0 h-full w-full object-contain p-6 sm:p-10"
-              />
+                {/* Phone image */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={variant?.image_url || "/phone-placeholder.svg"}
+                  alt={product.product_name}
+                  className="absolute inset-0 h-full w-full object-contain p-6 sm:p-10"
+                />
 
               </div>
 
@@ -153,11 +153,10 @@ export function ProductDetails() {
                       aria-pressed={item.variant_id === variant?.variant_id}
                       onClick={() => setVariant(item)}
                       aria-label={`View ${item.color} ${item.ram_gb} GB RAM ${item.storage_gb} GB storage`}
-                      className={`h-2.5 w-2.5 rounded-full ${
-                        item.variant_id === variant?.variant_id
+                      className={`h-2.5 w-2.5 rounded-full ${item.variant_id === variant?.variant_id
                           ? "bg-orange-500"
                           : "bg-slate-300"
-                      }`}
+                        }`}
                     />
                   ))}
                 </div>
@@ -166,126 +165,132 @@ export function ProductDetails() {
 
             {/* ===== Details ===== */}
             <div className="space-y-0 px-4 pb-6 pt-2 sm:px-6 lg:px-0 lg:py-3">
-            <section>
-              <p className="text-xs font-black uppercase tracking-wide text-orange-800">
-                {product.brands.brand_name}
-              </p>
-              <h1 className="mt-1 text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
-                {product.product_name}
-              </h1>
-              <p className="mt-1 text-sm leading-6 text-slate-600">
-                {product.description ||
-                  `${product.product_name} by ${product.brands.brand_name}.`}
-              </p>
-            </section>
-
-            {variant && configurations.length > 0 && (
-              <section className="mt-4 pt-3">
-                <h2 className="text-sm font-bold">Storage and RAM</h2>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {configurations.map((item) => (
-                    <button
-                      type="button"
-                      key={`${item.ram_gb}-${item.storage_gb}`}
-                      aria-pressed={selectedConfiguration === `${item.ram_gb}-${item.storage_gb}`}
-                      onClick={() => {
-                        const nextVariant =
-                          activeVariants.find(
-                            (candidate) =>
-                              candidate.ram_gb === item.ram_gb &&
-                              candidate.storage_gb === item.storage_gb,
-                          ) ?? item;
-                        setVariant(nextVariant);
-                      }}
-                      className={`min-h-10 rounded-xl border px-3 py-2 hover:border-orange-500 focus-visible:outline-2 focus-visible:outline-orange-700 text-xs font-medium sm:text-sm ${
-                        selectedConfiguration === `${item.ram_gb}-${item.storage_gb}`
-                          ? "border-orange-600 bg-orange-50 text-orange-900"
-                          : "border-slate-300"
-                      }`}
-                    >
-                      {item.ram_gb} GB RAM · {item.storage_gb} GB
-                    </button>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {availableColors.length > 0 && (
-              <section className="mt-4 pt-3">
-                <h2 className="text-sm font-bold">Color: {variant?.color}</h2>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {availableColors.map((item) => (
-                    <button
-                      type="button"
-                      key={item.variant_id}
-                      aria-pressed={item.variant_id === variant?.variant_id}
-                      onClick={() => setVariant(item)}
-                      className={`min-h-10 rounded-xl border px-3 py-2 hover:border-orange-500 focus-visible:outline-2 focus-visible:outline-orange-700 text-xs sm:text-sm ${
-                        item.variant_id === variant?.variant_id
-                          ? "border-orange-600 bg-orange-50 font-bold text-orange-900"
-                          : "border-slate-300"
-                      }`}
-                    >
-                      {item.color}{item.stock_quantity <= 0 ? " · Out of stock" : ""}
-                    </button>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {variant && (
               <section>
-                <Image
-                  src={temptingPrice}
-                  alt="Arudhra's Tempting Price"
-                  className="mb-2 h-auto w-[201px] max-w-full object-contain object-left"
-                  priority
-                />
-                {savings > 0 && (
-                  <p className="mt-2 text-sm text-slate-500 line-through">
-                    MRP ₹{variant.mrp_price!.toLocaleString("en-IN")}
-                  </p>
-                )}
-                <div className="flex flex-wrap items-baseline gap-x-3">
-                  <p className="text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
-                    ₹{variant.price.toLocaleString("en-IN")}
-                  </p>
-                  {discount > 0 && (
-                    <p className="text-sm font-bold text-green-700">
-                      Save ₹{savings.toLocaleString("en-IN")} ({discount}% off)
-                    </p>
-                  )}
-                </div>
-                <p className={`mt-2 text-sm font-medium ${variant.stock_quantity > 0 ? "text-green-700" : "text-red-700"}`}>
-                  {variant.stock_quantity > 0
-                    ? `${variant.stock_quantity} in stock`
-                    : "Currently out of stock"}
+                <p className="text-xs font-black uppercase tracking-wide text-orange-800">
+                  {product.brands.brand_name}
+                </p>
+                <h1 className="mt-1 text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
+                  {product.product_name}
+                </h1>
+                <p className="mt-1 text-sm leading-6 text-slate-600">
+                  {product.description ||
+                    `${product.product_name} by ${product.brands.brand_name}.`}
                 </p>
               </section>
-            )}
 
-            {variant && cartItem && (
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <AddToCartButton
-                  item={cartItem}
-                  disabled={variant.stock_quantity <= 0}
-                  className="w-full rounded-full border border-orange-600 bg-white px-4 py-3 text-sm font-bold text-orange-900 hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-50"
-                />
-                <BuyNowButton
-                  item={cartItem}
-                  disabled={variant.stock_quantity <= 0}
-                  className="w-full rounded-full bg-[#F26921] px-4 py-3 text-sm font-black text-white hover:bg-[#DE5E1C] disabled:cursor-not-allowed disabled:opacity-50"
-                />
-                <button
-                  type="button"
-                  disabled
-                  aria-label="Order through WhatsApp (coming soon)"
-                  className="w-full rounded-full border border-stone-200 bg-stone-50 px-4 py-3 text-sm font-semibold text-stone-600 disabled:cursor-not-allowed sm:col-span-2"
-                >
-                  WhatsApp ordering unavailable
-                </button>
-              </div>
-            )}
+              {variant && configurations.length > 0 && (
+                <section className="mt-4 pt-0">
+                  <h2 className="text-sm font-bold">Storage and RAM</h2>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {configurations.map((item) => (
+                      <button
+                        type="button"
+                        key={`${item.ram_gb}-${item.storage_gb}`}
+                        aria-pressed={selectedConfiguration === `${item.ram_gb}-${item.storage_gb}`}
+                        onClick={() => {
+                          const nextVariant =
+                            activeVariants.find(
+                              (candidate) =>
+                                candidate.ram_gb === item.ram_gb &&
+                                candidate.storage_gb === item.storage_gb,
+                            ) ?? item;
+                          setVariant(nextVariant);
+                        }}
+                        className={`min-h-10 rounded-xl border px-3 py-2 hover:border-orange-500 focus-visible:outline-2 focus-visible:outline-orange-700 text-xs font-medium sm:text-sm ${selectedConfiguration === `${item.ram_gb}-${item.storage_gb}`
+                            ? "border-orange-600 bg-orange-50 text-orange-900"
+                            : "border-slate-300"
+                          }`}
+                      >
+                        {item.ram_gb} GB RAM · {item.storage_gb} GB
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {availableColors.length > 0 && (
+                <section className="mt-4 pt-0">
+                  <h2 className="text-sm font-bold">Color: {variant?.color}</h2>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {availableColors.map((item) => (
+                      <button
+                        type="button"
+                        key={item.variant_id}
+                        aria-pressed={item.variant_id === variant?.variant_id}
+                        onClick={() => setVariant(item)}
+                        className={`min-h-10 rounded-xl border px-3 py-2 hover:border-orange-500 focus-visible:outline-2 focus-visible:outline-orange-700 text-xs sm:text-sm ${item.variant_id === variant?.variant_id
+                            ? "border-orange-600 bg-orange-50 font-bold text-orange-900"
+                            : "border-slate-300"
+                          }`}
+                      >
+                        {item.color}{item.stock_quantity <= 0 ? " · Out of stock" : ""}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {variant && (
+                <section className="flex flex-col gap-1 py-4">
+                  <Image
+                    src={temptingPrice}
+                    alt="Arudhra's Tempting Price"
+                    className="h-auto w-[201px] max-w-full object-contain object-left"
+                    priority
+                  />
+
+                  <div className="flex flex-col gap-1">
+                    {savings > 0 && (
+                      <p className="text-sm text-slate-500 line-through">
+                        MRP ₹{variant.mrp_price!.toLocaleString("en-IN")}
+                      </p>
+                    )}
+
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <p className="text-3xl font-bold tracking-tight tabular-nums sm:text-4xl">
+                        ₹{variant.price.toLocaleString("en-IN")}
+                      </p>
+                      {discount > 0 && (
+                        <p className="text-sm font-bold text-green-700">
+                          Save ₹{savings.toLocaleString("en-IN")} ({discount}% off)
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <p
+                    className={`text-sm font-medium ${variant.stock_quantity > 0 ? "text-green-700" : "text-red-700"
+                      }`}
+                  >
+                    {variant.stock_quantity > 0
+                      ? `${variant.stock_quantity} in stock`
+                      : "Currently out of stock"}
+                  </p>
+                </section>
+              )}
+
+              {variant && cartItem && (
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <AddToCartButton
+                    item={cartItem}
+                    disabled={variant.stock_quantity <= 0}
+                    className="w-full rounded-full border border-orange-600 bg-white px-4 py-3 text-sm font-bold text-orange-900 hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  />
+                  <BuyNowButton
+                    item={cartItem}
+                    disabled={variant.stock_quantity <= 0}
+                    className="w-full rounded-full bg-[#F26921] px-4 py-3 text-sm font-black text-white hover:bg-[#DE5E1C] disabled:cursor-not-allowed disabled:opacity-50"
+                  />
+                  <button
+                    type="button"
+                    disabled
+                    aria-label="Order through WhatsApp (coming soon)"
+                    className="w-full rounded-full border border-stone-200 bg-stone-50 px-4 py-3 text-sm font-semibold text-stone-600 disabled:cursor-not-allowed sm:col-span-2"
+                  >
+                    WhatsApp ordering unavailable
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </article>

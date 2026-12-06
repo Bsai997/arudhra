@@ -16,7 +16,7 @@
   position: absolute;
   inset: 6px;
   border-radius: inherit;
-  background: rgb(0 0 0 / 58%);
+  background: rgb(0 0 0 / 35%);
   content: "";
 }
 
@@ -33,29 +33,11 @@
   align-items: center;
   padding-inline: 5px;
   border-radius: 999px;
-  background: rgb(0 0 0 / 62%);
+  background: rgb(0 0 0 / 30%);
   transform: translateX(-50%);
 }
 
-.storefront-hero-carousel .hero-dot {
-  display: grid;
-  min-width: 28px;
-  min-height: 24px;
-  place-items: center;
-  border-radius: 999px;
-}
 
-.storefront-hero-carousel .hero-dot span {
-  width: 8px;
-  height: 8px;
-  margin-inline: 5px;
-  border-radius: 999px;
-  background: #fff;
-  opacity: .58;
-}
-
-.storefront-hero-carousel .hero-dot:hover span { opacity: .85; }
-.storefront-hero-carousel .hero-dot[aria-current] span { width: 26px; opacity: 1; }
 
 .storefront-hero-carousel .hero-pause {
   position: absolute;
