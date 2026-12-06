@@ -97,7 +97,7 @@ function ProductCard({ product, variant, featured = false }: {
               price: variant.price,
               mrpPrice: mrp ?? variant.price,
             }}
-            className={`mt-1.5 min-h-10 rounded-full bg-[#C3440A] px-3 text-sm font-semibold text-white transition-colors hover:bg-[#AA3807] active:bg-[#933006] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 ${featured ? "w-fit" : "w-full"}`}
+            className={`mt-1.5 min-h-10 rounded-full bg-[#F26921] px-3 text-sm font-semibold text-white transition-colors hover:bg-[#DE5E1C] active:bg-[#C95215] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 ${featured ? "w-fit" : "w-full"}`}
           />}
           {variant && !inStock && <p className="mt-2 text-sm text-neutral-600">Out of stock</p>}
         </div>

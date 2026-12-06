@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { AddToCartButton, BuyNowButton } from "@/components/product-actions";
 import { RelatedProducts } from "@/components/related-products";
+import temptingPrice from "../app/tempting price.png";
 
 type Variant = {
   variant_id: number;
@@ -163,7 +165,7 @@ export function ProductDetails() {
             </div>
 
             {/* ===== Details ===== */}
-            <div className="space-y-5 px-4 pb-6 pt-2 sm:px-6 lg:px-0 lg:py-3">
+            <div className="space-y-0 px-4 pb-6 pt-2 sm:px-6 lg:px-0 lg:py-3">
             <section>
               <p className="text-xs font-black uppercase tracking-wide text-orange-800">
                 {product.brands.brand_name}
@@ -171,7 +173,6 @@ export function ProductDetails() {
               <h1 className="mt-1 text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
                 {product.product_name}
               </h1>
-              <h2 className="mt-3 text-sm font-semibold">Description</h2>
               <p className="mt-1 text-sm leading-6 text-slate-600">
                 {product.description ||
                   `${product.product_name} by ${product.brands.brand_name}.`}
@@ -179,7 +180,7 @@ export function ProductDetails() {
             </section>
 
             {variant && configurations.length > 0 && (
-              <section className="border-t border-slate-200 pt-4">
+              <section className="mt-4 pt-3">
                 <h2 className="text-sm font-bold">Storage and RAM</h2>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {configurations.map((item) => (
@@ -210,7 +211,7 @@ export function ProductDetails() {
             )}
 
             {availableColors.length > 0 && (
-              <section className="border-t border-slate-200 pt-4">
+              <section className="mt-4 pt-3">
                 <h2 className="text-sm font-bold">Color: {variant?.color}</h2>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {availableColors.map((item) => (
@@ -233,10 +234,13 @@ export function ProductDetails() {
             )}
 
             {variant && (
-              <section className="border-t border-slate-200 pt-4">
-                <span className="inline-block rounded-full bg-orange-50 px-2 py-1 text-xs font-bold text-orange-700">
-                  Arudhra&apos;s price
-                </span>
+              <section>
+                <Image
+                  src={temptingPrice}
+                  alt="Arudhra's Tempting Price"
+                  className="mb-2 h-auto w-[201px] max-w-full object-contain object-left"
+                  priority
+                />
                 {savings > 0 && (
                   <p className="mt-2 text-sm text-slate-500 line-through">
                     MRP ₹{variant.mrp_price!.toLocaleString("en-IN")}
@@ -265,12 +269,12 @@ export function ProductDetails() {
                 <AddToCartButton
                   item={cartItem}
                   disabled={variant.stock_quantity <= 0}
-                  className="w-full rounded-full bg-[#C3440A] hover:bg-[#AA3807] px-4 py-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full rounded-full border border-orange-600 bg-white px-4 py-3 text-sm font-bold text-orange-900 hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-50"
                 />
                 <BuyNowButton
                   item={cartItem}
                   disabled={variant.stock_quantity <= 0}
-                  className="w-full rounded-full border border-orange-600 bg-white px-4 py-3 text-sm font-bold text-orange-900 hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full rounded-full bg-[#F26921] px-4 py-3 text-sm font-black text-white hover:bg-[#DE5E1C] disabled:cursor-not-allowed disabled:opacity-50"
                 />
                 <button
                   type="button"
@@ -285,10 +289,44 @@ export function ProductDetails() {
             </div>
           </div>
         </article>
+        <section
+          aria-label="Arudra's customer support"
+          className="mx-auto max-w-6xl rounded-2xl border border-stone-200 bg-white px-4 py-4 shadow-sm sm:px-7"
+        >
+          <h2 className="mb-4 text-center text-lg font-semibold tracking-tight sm:text-left sm:text-xl">
+            Arudra&apos;s Support
+          </h2>
+          <div className="grid grid-cols-3 divide-x divide-stone-300">
+            <div className="flex flex-col items-center gap-1 px-2 text-center">
+              <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" className="h-9 w-9 text-[#F26921] sm:h-11 sm:w-11">
+                <path d="M5 14h23v20H5zM28 21h8l7 8v5H28z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                <circle cx="14" cy="36" r="3.5" fill="white" stroke="currentColor" strokeWidth="1.8" />
+                <circle cx="36" cy="36" r="3.5" fill="white" stroke="currentColor" strokeWidth="1.8" />
+                <path d="M9 10h13M6 6h11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+              <span className="text-xs font-semibold leading-tight sm:text-sm">DTDC Safe<br />Delivery</span>
+            </div>
+            <div className="flex flex-col items-center gap-1 px-2 text-center">
+              <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" className="h-9 w-9 text-[#F26921] sm:h-11 sm:w-11">
+                <path d="m24 5 17 9.5v19L24 43 7 33.5v-19L24 5Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                <path d="m7.5 14.5 16.5 9 16.5-9M24 24v19M15.5 9.8l17 9.6" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                <path d="m30 30 9 9m0-7v7h-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span className="text-xs font-semibold leading-tight sm:text-sm">Return in<br />7 Days</span>
+            </div>
+            <div className="flex flex-col items-center gap-1 px-2 text-center">
+              <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" className="h-9 w-9 text-[#F26921] sm:h-11 sm:w-11">
+                <rect x="7" y="10" width="32" height="31" rx="5" stroke="currentColor" strokeWidth="1.8" />
+                <path d="M15 5v10M31 5v10M7 19h32" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                <circle cx="36" cy="34" r="8" fill="white" stroke="currentColor" strokeWidth="1.8" />
+                <path d="M36 29v5l3 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+              <span className="text-xs font-semibold leading-tight sm:text-sm">1 Year<br />Warranty</span>
+            </div>
+          </div>
+        </section>
         <RelatedProducts
           key={`${product.brand_id}-${product.product_id}`}
-          brandId={product.brand_id}
-          brandName={product.brands.brand_name}
           currentProductId={product.product_id}
         />
       </div>

@@ -12,6 +12,7 @@ type OrderItem = {
   unit_price: number;
   line_total: number;
   variant_details: unknown;
+  product_variants: { image_url: string | null }[];
 };
 
 type Order = {
@@ -187,7 +188,7 @@ export default function MyOrdersPage() {
 
       const { data: itemRows, error: itemsError } = await supabase
         .from("order_items")
-        .select("order_id, product_name, sku, quantity, unit_price, line_total, variant_details")
+        .select("order_id, product_name, sku, quantity, unit_price, line_total, variant_details, product_variants(image_url)")
         .in("order_id", userOrders.map((order) => order.order_id));
       if (!active) return;
       if (itemsError) {
@@ -238,7 +239,7 @@ export default function MyOrdersPage() {
             </p>
             <Link
               href="/login"
-              className="mt-5 inline-block rounded-full bg-[#C3440A] px-6 py-3 font-bold text-white"
+              className="mt-5 inline-block rounded-full bg-[#F26921] px-6 py-3 font-bold text-white"
             >
               Sign in
             </Link>
@@ -252,7 +253,7 @@ export default function MyOrdersPage() {
             <p className="mt-2 text-sm text-slate-600">
               Your completed and current orders will appear here.
             </p>
-            <Link href="/#brand-mobiles" className="mt-5 inline-flex rounded-full bg-[#C3440A] px-6 py-3 font-semibold text-white hover:bg-[#AA3807]">
+            <Link href="/#brand-mobiles" className="mt-5 inline-flex rounded-full bg-[#F26921] px-6 py-3 font-semibold text-white hover:bg-[#DE5E1C]">
               Start shopping
             </Link>
           </section>
@@ -287,8 +288,15 @@ export default function MyOrdersPage() {
                   {order.order_items.map((item, index) => (
                     <div
                       key={`${item.sku}-${index}`}
-                      className="flex flex-wrap items-start justify-between gap-3 py-4"
+                      className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-3 py-4 sm:grid-cols-[88px_minmax(0,1fr)_auto]"
                     >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={item.product_variants[0]?.image_url || "/phone-placeholder.svg"}
+                        alt={item.product_name}
+                        className="size-16 rounded-xl bg-[#fdf1e9] object-contain p-1 sm:size-[88px]"
+                        loading="lazy"
+                      />
                       <div>
                         <h3 className="font-semibold">{item.product_name}</h3>
                         {variantDescription(item.variant_details) && (
@@ -300,7 +308,7 @@ export default function MyOrdersPage() {
                           Qty {item.quantity} · ₹{Number(item.unit_price).toLocaleString("en-IN")} each
                         </p>
                       </div>
-                      <p className="font-bold">
+                      <p className="col-start-2 font-bold sm:col-start-auto">
                         ₹{Number(item.line_total).toLocaleString("en-IN")}
                       </p>
                     </div>

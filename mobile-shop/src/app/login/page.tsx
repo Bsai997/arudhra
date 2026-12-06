@@ -294,7 +294,7 @@ export default function LoginPage() {
             </button>
 
             <p className="mt-6 text-center text-sm text-slate-600">
-              New to Arudhra?{" "}
+              New to Arudra?{" "}
               <Link href="/registration" className="font-bold text-[#e85b1b]">
                 Create an account
               </Link>

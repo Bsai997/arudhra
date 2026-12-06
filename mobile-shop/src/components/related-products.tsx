@@ -21,16 +21,24 @@ type RelatedProduct = {
   product_id: number;
   product_name: string;
   slug: string;
+  brands: { brand_name: string };
   product_variants: RelatedVariant[];
 };
 
 type RelatedProductsProps = {
-  brandId: number;
-  brandName: string;
   currentProductId: number;
 };
 
 const PAGE_SIZE = 10;
+
+function shuffleProducts(products: RelatedProduct[]) {
+  const shuffled = [...products];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  return shuffled;
+}
 
 function getDisplayVariant(variants: RelatedVariant[]) {
   const active = variants
@@ -40,8 +48,6 @@ function getDisplayVariant(variants: RelatedVariant[]) {
 }
 
 export function RelatedProducts({
-  brandId,
-  brandName,
   currentProductId,
 }: RelatedProductsProps) {
   const [products, setProducts] = useState<RelatedProduct[]>([]);
@@ -61,6 +67,7 @@ export function RelatedProducts({
           product_id,
           product_name,
           slug,
+          brands (brand_name),
           product_variants (
             variant_id,
             ram_gb,
@@ -73,16 +80,15 @@ export function RelatedProducts({
             is_active
           )
         `)
-        .eq("brand_id", brandId)
         .eq("is_active", true)
         .neq("product_id", currentProductId)
         .order("product_id")
         .range(offset, offset + PAGE_SIZE - 1);
 
       if (error) throw error;
-      return (data ?? []) as unknown as RelatedProduct[];
+      return shuffleProducts((data ?? []) as unknown as RelatedProduct[]);
     },
-    [brandId, currentProductId],
+    [currentProductId],
   );
 
   const loadPage = useCallback(
@@ -161,12 +167,10 @@ export function RelatedProducts({
 
   return (
     <section
-      aria-label={`More ${brandName} phones`}
-      className="mx-auto mt-8 max-w-6xl rounded-3xl bg-white p-4 shadow-sm sm:p-6"
+      aria-label="Similar searches"
+      className="mx-auto max-w-6xl rounded-3xl bg-white p-4 shadow-sm sm:p-6"
     >
-      <h2 className="mb-4 text-xl font-black sm:text-2xl">
-        More {brandName} Phones
-      </h2>
+      <h2 className="mb-4 text-xl font-black sm:text-2xl">Similar Searches</h2>
 
       {loading && products.length === 0 ? (
         <p className="py-8 text-center text-sm text-slate-500">
@@ -204,6 +208,9 @@ export function RelatedProducts({
                     {product.product_name}
                   </Link>
                 </h3>
+                <p className="mt-1 text-xs font-medium text-slate-500">
+                  {product.brands.brand_name}
+                </p>
                 {variant && (
                   <p className="mt-1 text-xs text-slate-500">
                     {variant.ram_gb} GB RAM · {variant.storage_gb} GB
@@ -227,14 +234,14 @@ export function RelatedProducts({
                         variantId: variant.variant_id,
                         productId: product.product_id,
                         productName: product.product_name,
-                        brandName,
+                        brandName: product.brands.brand_name,
                         imageUrl,
                         ramGb: variant.ram_gb,
                         storageGb: variant.storage_gb,
                         price: variant.price,
                         mrpPrice: variant.mrp_price ?? variant.price,
                       }}
-                      className="mt-2 w-full rounded-full bg-[#C3440A] hover:bg-[#AA3807] focus-visible:outline-2 focus-visible:outline-orange-700 px-3 py-2 text-sm font-bold text-white disabled:opacity-50"
+                      className="mt-2 w-full rounded-full bg-[#F26921] px-3 py-2 text-sm font-bold text-white hover:bg-[#DE5E1C] focus-visible:outline-2 focus-visible:outline-orange-700 disabled:opacity-50"
                     />
                   ) : variant ? (
                     <p className="mt-2 text-sm text-slate-500">Out of stock</p>

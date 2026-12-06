@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CartMenu } from "@/components/cart-menu";
 import { ProfileMenu } from "@/components/profile-menu";
+import { StorefrontSearch } from "@/components/storefront-search";
 import "./storefront-header.css";
 
 const links = [
@@ -19,13 +20,9 @@ export function StorefrontHeader() {
         <div className="storefront-toolbar">
           <div className="storefront-identity"><Suspense fallback={null}><StorefrontBack /></Suspense><Link href="/" className="storefront-logo">
             <Image src="/favicon.ico" width={28} height={28} alt="" />
-            <span>Arudhra Mobiles</span>
+            <span>Arudra Mobiles</span>
           </Link></div>
-          <form action="/#brand-mobiles" role="search" className="storefront-search">
-            
-            <input type="search" name="q" aria-label="Search mobiles" placeholder="Search in Arudhra Mobiles" />
-            <button type="submit" aria-label="Submit search"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg></button>
-          </form>
+          <StorefrontSearch />
           <div className="storefront-actions">
             <Link href="/my-orders" className="storefront-orders">My Orders</Link>
             <CartMenu />

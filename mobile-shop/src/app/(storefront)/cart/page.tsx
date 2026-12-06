@@ -185,7 +185,7 @@ export default function CartPage() {
               <p className="text-2xl font-bold">Your cart is empty</p>
               <Link
                 href="/"
-                className="mt-5 inline-block rounded-2xl bg-[#C3440A] hover:bg-[#AA3807] px-8 py-3 font-bold text-white"
+                className="mt-5 inline-block rounded-2xl bg-[#F26921] hover:bg-[#DE5E1C] px-8 py-3 font-bold text-white"
               >
                 Continue Shopping
               </Link>
@@ -293,26 +293,6 @@ export default function CartPage() {
           )}
 
         </section>
-
-        {ready && items.length > 0 && (
-          <section className="mt-4 flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm text-slate-500">Cart total</p>
-              <p className="text-2xl font-black">
-                ₹
-                {items
-                  .reduce((sum, item) => sum + item.price * item.quantity, 0)
-                  .toLocaleString("en-IN")}
-              </p>
-            </div>
-            <Link
-              href="/checkout?mode=cart"
-              className="rounded-2xl bg-[#C3440A] hover:bg-[#AA3807] px-8 py-3 text-center font-black text-white"
-            >
-              Checkout
-            </Link>
-          </section>
-        )}
 
       </div>
     </main>

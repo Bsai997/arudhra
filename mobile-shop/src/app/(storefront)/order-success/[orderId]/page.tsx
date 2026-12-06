@@ -157,7 +157,7 @@ function OrderSuccessContent() {
         )}
         <Link
           href="/"
-          className="mt-6 inline-block rounded-full bg-[#C3440A] px-6 py-3 font-bold text-white"
+          className="mt-6 inline-block rounded-full bg-[#F26921] px-6 py-3 font-bold text-white"
         >
           Continue shopping
         </Link>

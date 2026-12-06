@@ -224,7 +224,7 @@ export default function ProfilePage() {
                   <input value={email} disabled className="mt-2 w-full rounded border border-slate-200 bg-slate-50 px-3 py-3 text-slate-500" />
                 </label>
               </div>
-              <button type="button" onClick={saveProfile} disabled={saving} className="mt-5 rounded-xl bg-[#C3440A] px-6 py-3 font-bold text-white">
+              <button type="button" onClick={saveProfile} disabled={saving} className="mt-5 rounded-xl bg-[#F26921] px-6 py-3 font-bold text-white">
                 Save changes
               </button>
               {message && <p className="mt-3 text-sm font-bold">{message}</p>}
@@ -284,7 +284,7 @@ export default function ProfilePage() {
                   Set as default address
                 </label>
               </div>
-              <button type="button" onClick={saveAddress} disabled={saving} className="mt-5 rounded-xl bg-[#C3440A] px-6 py-3 font-bold text-white">
+              <button type="button" onClick={saveAddress} disabled={saving} className="mt-5 rounded-xl bg-[#F26921] px-6 py-3 font-bold text-white">
                 {saving ? "Saving address..." : "Save Address"}
               </button>
             </section>

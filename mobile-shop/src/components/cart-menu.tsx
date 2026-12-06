@@ -61,7 +61,7 @@ export function CartMenu() {
           <circle cx="18" cy="19" r="1" />
         </svg>
         {itemCount > 0 && (
-          <span aria-hidden="true" className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C3440A] px-1 text-[10px] font-bold text-white ring-1 ring-white">
+          <span aria-hidden="true" className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F26921] px-1 text-[10px] font-bold text-white ring-1 ring-white">
             {itemCount > 99 ? "99+" : itemCount}
           </span>
         )}

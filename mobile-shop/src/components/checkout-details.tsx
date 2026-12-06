@@ -412,7 +412,7 @@ export function CheckoutDetails() {
           <section className="mb-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
             <h2 className="text-lg font-bold">Delivery address</h2>
             <p className="mt-2 text-sm text-slate-500">No saved address found.</p>
-            <Link href="/profile" className="mt-4 inline-block rounded-xl bg-[#C3440A] px-5 py-3 font-bold text-white">
+            <Link href="/profile" className="mt-4 inline-block rounded-xl bg-[#F26921] px-5 py-3 font-bold text-white">
               Add Address
             </Link>
           </section>
@@ -488,7 +488,7 @@ export function CheckoutDetails() {
               type="button"
               disabled={!selectedAddress || items.length === 0 || paying}
               onClick={handlePay}
-              className="rounded-xl bg-[#C3440A] px-8 py-4 font-bold text-white hover:bg-[#AA3807] disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl bg-[#F26921] px-8 py-4 font-bold text-white hover:bg-[#DE5E1C] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {paying ? "Processing..." : "Pay Now"}
             </button>
