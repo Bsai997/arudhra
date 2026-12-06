@@ -176,26 +176,16 @@ export default function CartPage() {
 
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
   return (
-    <main className="min-h-screen bg-[#f1f3f6] text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-4">
-          <Link href="/" className="font-black">
-            Arudhra Mobiles
-          </Link>
-          <span className="text-sm text-slate-500">
-            Cart <span className="font-bold">({itemCount})</span>
-          </span>
-        </div>
-      </header>
-
+    <main className="min-h-screen bg-[#fcfaf7] text-slate-900">
       <div className="mx-auto max-w-6xl px-4 py-5">
-        <section className="overflow-hidden rounded-sm bg-white shadow-sm">
+        <h1 className="mb-4 text-2xl font-bold tracking-tight">Cart <span className="text-sm font-medium text-stone-500">({itemCount})</span></h1>
+        <section className="overflow-hidden border border-stone-200 rounded-2xl bg-white shadow-sm">
           {ready && items.length === 0 ? (
             <div className="px-6 py-20 text-center">
               <p className="text-2xl font-bold">Your cart is empty</p>
               <Link
                 href="/"
-                className="mt-5 inline-block rounded-sm bg-orange-500 px-8 py-3 font-bold text-white"
+                className="mt-5 inline-block rounded-2xl bg-[#C3440A] hover:bg-[#AA3807] px-8 py-3 font-bold text-white"
               >
                 Continue Shopping
               </Link>
@@ -216,7 +206,7 @@ export default function CartPage() {
                 key={item.variantId}
                 className="grid gap-4 border-b border-slate-200 p-5 sm:grid-cols-[140px_1fr_auto]"
               >
-                <div className="flex h-36 items-center justify-center">
+                <div className="flex h-32 items-center justify-center rounded-xl bg-[#fdf1e9] p-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={item.imageUrl || "/phone-placeholder.svg"}
@@ -226,9 +216,9 @@ export default function CartPage() {
                 </div>
 
                 <div>
-                  <h1 className="text-lg font-bold">
+                  <h2 className="text-lg font-bold">
                     {item.brandName} {item.productName}
-                  </h1>
+                  </h2>
                   <p className="mt-2 text-sm text-slate-500">
                     {item.ramGb} GB RAM · {item.storageGb} GB Storage
                   </p>
@@ -246,12 +236,12 @@ export default function CartPage() {
                     </p>
                   )}
 
-                  <div className="mt-5 flex items-center gap-5">
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
                     <div className="flex items-center">
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.variantId, -1)}
-                        className="h-8 w-8 rounded-full border border-slate-300"
+                        className="size-10 rounded-full border border-stone-300 hover:bg-orange-50"
                         aria-label="Decrease quantity"
                       >
                         −
@@ -262,7 +252,7 @@ export default function CartPage() {
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.variantId, 1)}
-                        className="h-8 w-8 rounded-full border border-slate-300"
+                        className="size-10 rounded-full border border-stone-300 hover:bg-orange-50"
                         aria-label="Increase quantity"
                       >
                         +
@@ -271,7 +261,7 @@ export default function CartPage() {
                     <button
                       type="button"
                       onClick={() => removeItem(item.variantId)}
-                      className="text-sm font-bold uppercase"
+                      className="rounded-full px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
                     >
                       Remove
                     </button>
@@ -288,7 +278,7 @@ export default function CartPage() {
                         mrpPrice: item.mrpPrice,
                       }}
                       quantity={item.quantity}
-                      className="rounded-sm bg-orange-600 px-5 py-2 text-sm font-black text-white"
+                      className="rounded-2xl bg-orange-600 px-5 py-2 text-sm font-black text-white"
                     />
                   </div>
                 </div>
@@ -305,7 +295,7 @@ export default function CartPage() {
         </section>
 
         {ready && items.length > 0 && (
-          <section className="mt-4 flex flex-col gap-4 rounded-sm bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <section className="mt-4 flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm text-slate-500">Cart total</p>
               <p className="text-2xl font-black">
@@ -317,7 +307,7 @@ export default function CartPage() {
             </div>
             <Link
               href="/checkout?mode=cart"
-              className="rounded-sm bg-[#F26921] px-8 py-3 text-center font-black text-white"
+              className="rounded-2xl bg-[#C3440A] hover:bg-[#AA3807] px-8 py-3 text-center font-black text-white"
             >
               Checkout
             </Link>

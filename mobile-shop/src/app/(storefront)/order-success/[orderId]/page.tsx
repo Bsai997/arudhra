@@ -131,8 +131,8 @@ function OrderSuccessContent() {
   const paid = order?.payment_status === "paid";
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
-      <section className="w-full max-w-lg rounded-xl bg-white p-8 text-center shadow-sm">
+    <main className="mx-auto min-h-[65vh] w-full max-w-5xl px-4 py-6">
+      <section className="mx-auto mt-8 w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-6 sm:p-8 text-center shadow-sm">
         {paid ? (
           <>
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-3xl font-bold text-green-700">
@@ -157,7 +157,7 @@ function OrderSuccessContent() {
         )}
         <Link
           href="/"
-          className="mt-6 inline-block rounded bg-[#F26921] px-6 py-3 font-bold text-white"
+          className="mt-6 inline-block rounded-full bg-[#C3440A] px-6 py-3 font-bold text-white"
         >
           Continue shopping
         </Link>
@@ -170,7 +170,7 @@ export default function OrderSuccessPage() {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
+        <main className="mx-auto min-h-[65vh] w-full max-w-5xl px-4 py-6">
           <p className="text-slate-600">Confirming your payment...</p>
         </main>
       }

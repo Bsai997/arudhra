@@ -184,19 +184,19 @@ export function RelatedProducts({
             return (
               <article
                 key={product.product_id}
-                className="flex min-w-0 flex-col rounded-2xl border border-slate-200 p-3"
+                className="group flex min-w-0 flex-col rounded-2xl border border-stone-200 p-3 shadow-sm transition-shadow hover:shadow-md"
               >
                 <Link
                   href={`/product/${product.slug}`}
                   aria-label={product.product_name}
-                  className="flex h-36 items-center justify-center rounded-xl bg-[#fdf1e9] p-3 sm:h-44"
+                  className="flex h-36 items-center justify-center overflow-hidden rounded-xl bg-[#fdf1e9] p-3 sm:h-44"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={imageUrl}
                     alt={product.product_name}
                     loading="lazy"
-                    className="h-full w-full object-contain"
+                    className="h-full w-full object-contain motion-safe:transition-transform motion-safe:group-hover:scale-105"
                   />
                 </Link>
                 <h3 className="mt-3 line-clamp-2 min-h-10 text-sm font-bold sm:text-base">
@@ -234,7 +234,7 @@ export function RelatedProducts({
                         price: variant.price,
                         mrpPrice: variant.mrp_price ?? variant.price,
                       }}
-                      className="mt-2 w-full rounded-full bg-[#F26921] px-3 py-2 text-sm font-bold text-white disabled:opacity-50"
+                      className="mt-2 w-full rounded-full bg-[#C3440A] hover:bg-[#AA3807] focus-visible:outline-2 focus-visible:outline-orange-700 px-3 py-2 text-sm font-bold text-white disabled:opacity-50"
                     />
                   ) : variant ? (
                     <p className="mt-2 text-sm text-slate-500">Out of stock</p>

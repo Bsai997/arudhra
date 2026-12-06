@@ -69,3 +69,26 @@ a {
   border-color: #f26522;
   box-shadow: 0 0 0 3px rgb(242 101 34 / 15%);
 }
+
+/* Homepage motion and carousel controls */
+#home :is(#deals, #brand-mobiles, #brands, #about, #contact) {
+  scroll-margin-top: 9rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="entered"] {
+    animation: home-reveal 1200ms cubic-bezier(.22, 1, .36, 1) var(--reveal-delay, 0ms) backwards;
+  }
+
+  [data-reveal-delay="section"] { --reveal-delay: 100ms; }
+
+  [data-reveal-stagger="product"]:nth-child(3n + 2) { --reveal-delay: 100ms; }
+  [data-reveal-stagger="product"]:nth-child(3n + 3) { --reveal-delay: 200ms; }
+  [data-reveal-stagger="brand"]:nth-child(3n + 2) { --reveal-delay: 150ms; }
+  [data-reveal-stagger="brand"]:nth-child(3n + 3) { --reveal-delay: 300ms; }
+}
+
+@keyframes home-reveal {
+  from { opacity: 0; translate: 0 40px; }
+  to { opacity: 1; translate: 0 0; }
+}

@@ -165,29 +165,24 @@ export default function ProfilePage() {
   }
 
   if (loading) {
-    return <main className="min-h-screen bg-slate-100 p-8">Loading profile...</main>;
+    return <main className="min-h-screen bg-[#fcfaf7] p-8">Loading profile...</main>;
   }
 
   return (
-    <main className="min-h-screen bg-slate-100">
-      <header className="bg-white shadow-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <Link href="/" className="font-black">Arudhra Mobiles</Link>
-          <button type="button" onClick={logout} className="text-sm font-bold text-red-600">
-            Sign out
-          </button>
-        </div>
-      </header>
-
+    <main className="min-h-screen bg-[#fcfaf7]">
       <div className="mx-auto max-w-6xl px-4 py-6">
-        <div className="grid gap-5 lg:grid-cols-[260px_1fr]">
-          <aside className="h-fit rounded bg-white p-5 shadow-sm">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold tracking-tight">Profile</h1>
+          <button type="button" onClick={logout} className="rounded-full px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Log out</button>
+        </div>
+        <div className="grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
+          <aside className="h-fit rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
             <div className="flex items-center gap-3">
               {avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={avatarUrl} alt="" className="h-14 w-14 rounded-full object-cover" />
               ) : (
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-2xl">👤</span>
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#fcfaf7] text-2xl">👤</span>
               )}
               <div>
                 <p className="text-xs text-slate-500">Hello,</p>
@@ -201,8 +196,8 @@ export default function ProfilePage() {
           </aside>
 
           <div className="space-y-5">
-            <section className="rounded bg-white p-5 shadow-sm">
-              <h1 className="text-xl font-bold">Personal Information</h1>
+            <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+              <h2 className="text-xl font-bold">Personal information</h2>
               <div className="mt-5 grid gap-4 md:grid-cols-2">
                 <label className="text-sm font-bold">
                   Full name
@@ -229,19 +224,19 @@ export default function ProfilePage() {
                   <input value={email} disabled className="mt-2 w-full rounded border border-slate-200 bg-slate-50 px-3 py-3 text-slate-500" />
                 </label>
               </div>
-              <button type="button" onClick={saveProfile} disabled={saving} className="mt-5 rounded bg-blue-600 px-6 py-3 font-bold text-white">
+              <button type="button" onClick={saveProfile} disabled={saving} className="mt-5 rounded-xl bg-[#C3440A] px-6 py-3 font-bold text-white">
                 Save changes
               </button>
               {message && <p className="mt-3 text-sm font-bold">{message}</p>}
             </section>
 
-            <section className="rounded bg-white p-5 shadow-sm">
+            <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
               <h2 className="text-xl font-bold">Saved Addresses</h2>
               {addresses.map((item) => (
                 <div key={item.address_id} className="mt-4 rounded border border-slate-200 p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      {item.is_default && <span className="mr-2 rounded bg-slate-100 px-2 py-1 text-xs">DEFAULT</span>}
+                      {item.is_default && <span className="mr-2 rounded bg-[#fcfaf7] px-2 py-1 text-xs">DEFAULT</span>}
                       <strong>{item.recipient_name}</strong>
                       <p className="mt-2 text-sm">{item.address_line1}{item.address_line2 ? `, ${item.address_line2}` : ""}</p>
                       <p className="text-sm">{item.landmark ? `${item.landmark}, ` : ""}{item.city}, {item.state} - {item.postal_code}</p>
@@ -289,7 +284,7 @@ export default function ProfilePage() {
                   Set as default address
                 </label>
               </div>
-              <button type="button" onClick={saveAddress} disabled={saving} className="mt-5 rounded bg-orange-500 px-6 py-3 font-bold text-white">
+              <button type="button" onClick={saveAddress} disabled={saving} className="mt-5 rounded-xl bg-[#C3440A] px-6 py-3 font-bold text-white">
                 {saving ? "Saving address..." : "Save Address"}
               </button>
             </section>
