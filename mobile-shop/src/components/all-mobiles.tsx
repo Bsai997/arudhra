@@ -40,7 +40,6 @@ const currency = new Intl.NumberFormat("en-IN", {
   currency: "INR",
   maximumFractionDigits: 0,
 });
-
 function selectVariant(product: CatalogProduct) {
   const active = product.product_variants
     .filter((variant) => variant.is_active !== false)
@@ -53,7 +52,7 @@ function ProductCard({ product, variant, featured = false }: {
   variant?: Variant;
   featured?: boolean;
 }) {
-  const imageUrl = variant?.image_url || "/phone-placeholder.svg";
+  const imageUrl = variant?.image_url ?? "";
   const href = `/product/${product.slug}`;
   const mrp = variant?.mrp_price;
   const inStock = (variant?.stock_quantity ?? 0) > 0;
@@ -65,9 +64,12 @@ function ProductCard({ product, variant, featured = false }: {
       <Link href={href} aria-label={product.product_name} className={featured
         ? "block h-28 w-[42%] shrink-0 sm:h-40 lg:h-48"
         : "block h-28 overflow-hidden rounded-xl bg-[#FDF1E9] p-2 sm:h-36 lg:h-40"}>
-        {/* Catalog image hosts are supplied dynamically by Supabase. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={imageUrl} alt="" className="h-full w-full object-contain motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" loading={featured ? "eager" : "lazy"} />
+        {imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={imageUrl} alt="" className="h-full w-full object-contain motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" loading={featured ? "eager" : "lazy"} />
+        ) : (
+          <span aria-hidden="true" className="flex h-full w-full items-center justify-center rounded-xl bg-orange-50 text-xs font-medium text-orange-800">Image not added</span>
+        )}
       </Link>
       <div className={featured ? "min-w-0 flex-1" : "flex grow flex-col pt-2"}>
         <h3 className="text-sm font-semibold leading-tight sm:text-base">

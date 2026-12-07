@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import "./hero-carousel.css";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createClient } from "@/lib/supabase/client";
 
 type BannerSlide = { id: string; src: string; alt: string };
 
@@ -19,10 +19,11 @@ function subscribeToVisibility(callback: () => void) {
   return () => document.removeEventListener("visibilitychange", callback);
 }
 
-export function HeroCarousel({ slides, intervalMs = 5000 }: {
-  slides: readonly [BannerSlide, ...BannerSlide[]];
+export function HeroCarousel({ intervalMs = 5000 }: {
   intervalMs?: number;
 }) {
+  const [visibleSlides, setVisibleSlides] = useState<readonly BannerSlide[]>([]);
+  const [loadingBanners, setLoadingBanners] = useState(true);
   const [frame, setFrame] = useState({ current: 0, previous: 0, direction: 1 });
   const [playback, setPlayback] = useState<boolean | null>(null);
   const [hovered, setHovered] = useState(false);
@@ -32,8 +33,42 @@ export function HeroCarousel({ slides, intervalMs = 5000 }: {
   const reducedMotion = useSyncExternalStore(subscribeToMotion, () => window.matchMedia(motionQuery).matches, () => false);
   const pageVisible = useSyncExternalStore(subscribeToVisibility, () => !document.hidden, () => true);
   const playing = !reducedMotion && playback !== false;
-  const count = slides.length;
+  const count = visibleSlides.length;
   const activeIndex = frame.current;
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadBanners() {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("hero_banners")
+        .select("banner_id, image_url, alt_text")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true })
+        .order("banner_id", { ascending: true });
+
+      if (error) {
+        console.error("Unable to load home page banners:", error.message);
+        if (!cancelled) setLoadingBanners(false);
+        return;
+      }
+      if (!cancelled && data?.length) {
+        setVisibleSlides(
+          data.map((banner) => ({
+            id: String(banner.banner_id),
+            src: banner.image_url,
+            alt: banner.alt_text,
+          })),
+        );
+      }
+      if (!cancelled) setLoadingBanners(false);
+    }
+
+    void loadBanners();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (count < 2 || !playing || hovered || focused || touching || !pageVisible) return;
@@ -92,7 +127,12 @@ export function HeroCarousel({ slides, intervalMs = 5000 }: {
         }}
         onLostPointerCapture={() => { gesture.current = null; setTouching(false); }}
       >
-        {slides.map((slide, index) => {
+        {visibleSlides.length === 0 && (
+          <div className="flex h-full items-center justify-center px-4 text-sm text-stone-500" role="status">
+            {loadingBanners ? "Loading promotions…" : "No promotions available."}
+          </div>
+        )}
+        {visibleSlides.map((slide, index) => {
           const active = index === frame.current;
           const moving = frame.previous !== frame.current;
           const departing = moving && index === frame.previous;
@@ -108,7 +148,8 @@ export function HeroCarousel({ slides, intervalMs = 5000 }: {
               data-slide-direction={frame.direction < 0 ? "back" : "forward"}
               className="absolute inset-0"
             >
-              <Image src={slide.src} alt={slide.alt} fill preload={index === 0} sizes="(min-width: 1280px) 1216px, 95vw" draggable={false} className="object-contain" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={slide.src} alt={slide.alt} loading={index === 0 ? "eager" : "lazy"} draggable={false} className="h-full w-full object-contain" />
             </div>
           );
         })}
@@ -126,7 +167,7 @@ export function HeroCarousel({ slides, intervalMs = 5000 }: {
           )}
 
           <div className="hero-pagination" role="group" aria-label="Select a banner">
-            {slides.map((slide, index) => (
+            {visibleSlides.map((slide, index) => (
               <button key={slide.id} type="button" className="hero-dot" aria-label={`Go to banner ${index + 1}`} aria-current={index === frame.current ? "true" : undefined} onClick={() => navigate(index, index < frame.current ? -1 : 1)}>
                 <span aria-hidden="true" />
               </button>

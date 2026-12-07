@@ -8,7 +8,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Arudhra Mobiles",
+  title: "Arudra Mobiles",
   description: "Discover and shop the latest mobile phones.",
 };
 
