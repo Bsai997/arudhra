@@ -4,32 +4,19 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  useAdminArea,
+  type AdminBrand,
+  type AdminCatalog,
+  type AdminProduct,
+  type AdminVariant,
+} from "@/components/admin-area-provider";
 import { matchesCatalogSearch } from "@/lib/catalog-search";
 import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
 
-type Brand = { brand_id: number; brand_name: string };
-type Product = {
-  product_id: number;
-  brand_id: number;
-  product_name: string;
-  slug: string;
-  description: string | null;
-  is_active: boolean;
-};
-type Variant = {
-  variant_id: number;
-  product_id: number;
-  sku: string;
-  ram_gb: number;
-  storage_gb: number;
-  color: string;
-  price: number;
-  mrp_price: number | null;
-  stock_quantity: number;
-  image_url: string | null;
-  is_active: boolean;
-};
-type Catalog = { brands: Brand[]; products: Product[]; variants: Variant[] };
+type Product = AdminProduct;
+type Variant = AdminVariant;
+type Catalog = AdminCatalog;
 type CatalogProduct = Product & { brandName: string; variants: Variant[] };
 type ProductForm = {
   brandId: string;
@@ -53,13 +40,6 @@ const money = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 0,
 });
 
-async function getCatalog() {
-  const response = await fetch("/api/admin/catalog", { cache: "no-store" });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error || "Unable to load the catalog.");
-  return result as Catalog;
-}
-
 function getErrorMessage(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
 }
@@ -72,7 +52,7 @@ function EditForm({
   onSubmit,
   onCancel,
 }: {
-  brands: Brand[];
+  brands: AdminBrand[];
   form: ProductForm;
   saving: boolean;
   onChange: (field: keyof ProductForm, value: string) => void;
@@ -141,8 +121,8 @@ export function AdminProductDetails() {
   const params = useParams<{ slug: string }>();
   const slug = params.slug;
   const router = useRouter();
-  const [access, setAccess] = useState<"checking" | "ready" | "forbidden">("checking");
-  const [catalog, setCatalog] = useState<Catalog>({ brands: [], products: [], variants: [] });
+  const { access, accessNotice, loadCatalog } = useAdminArea();
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [selectedVariantId, setSelectedVariantId] = useState<number | null>(null);
   const [editingVariantId, setEditingVariantId] = useState<number | null>(null);
   const [form, setForm] = useState<ProductForm | null>(null);
@@ -152,24 +132,14 @@ export function AdminProductDetails() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    if (access !== "ready") return;
     let active = true;
 
     async function load() {
       setLoading(true);
       setNotice("");
       try {
-        const sessionResponse = await fetch("/api/admin/session", { cache: "no-store" });
-        if (sessionResponse.status === 401) {
-          router.replace("/login");
-          return;
-        }
-        if (sessionResponse.status === 403) {
-          setAccess("forbidden");
-          return;
-        }
-        if (!sessionResponse.ok) throw new Error("Unable to verify admin access.");
-
-        const loadedCatalog = await getCatalog();
+        const loadedCatalog = await loadCatalog();
         if (!active) return;
         setCatalog(loadedCatalog);
         const current = loadedCatalog.products.find((product) => product.slug === slug);
@@ -198,12 +168,10 @@ export function AdminProductDetails() {
           setEditingVariantId(null);
           setForm(null);
         }
-        setAccess("ready");
       } catch (error) {
         if (!active) return;
         console.error("Unable to load admin product details:", error);
         setNotice(getErrorMessage(error, "Unable to load product details."));
-        setAccess("ready");
       } finally {
         if (active) setLoading(false);
       }
@@ -213,21 +181,31 @@ export function AdminProductDetails() {
     return () => {
       active = false;
     };
-  }, [router, slug]);
+  }, [access, loadCatalog, slug]);
 
-  const products = useMemo(
-    () => catalog.products
-      .filter((product) => product.is_active)
-      .map((product) => ({
-        ...product,
-        brandName: catalog.brands.find((brand) => brand.brand_id === product.brand_id)?.brand_name ?? "Mobile",
-        variants: catalog.variants
-          .filter((variant) => variant.product_id === product.product_id && variant.is_active)
-          .sort((first, second) => first.price - second.price),
-      }))
-      .filter((product) => product.variants.length > 0),
-    [catalog],
-  );
+  const products = useMemo(() => {
+    if (!catalog) return [];
+    const brandNames = new Map(catalog.brands.map((brand) => [brand.brand_id, brand.brand_name]));
+    const variantsByProduct = new Map<number, Variant[]>();
+    for (const variant of catalog.variants) {
+      if (!variant.is_active) continue;
+      const variants = variantsByProduct.get(variant.product_id) ?? [];
+      variants.push(variant);
+      variantsByProduct.set(variant.product_id, variants);
+    }
+
+    return catalog.products.flatMap((item) => {
+      if (!item.is_active) return [];
+      const variants = variantsByProduct.get(item.product_id);
+      if (!variants?.length) return [];
+      variants.sort((first, second) => first.price - second.price);
+      return [{
+        ...item,
+        brandName: brandNames.get(item.brand_id) ?? "Mobile",
+        variants,
+      }];
+    });
+  }, [catalog]);
   const product = products.find((item) => item.slug === slug);
   const selectedVariant = product?.variants.find((variant) => variant.variant_id === selectedVariantId) ?? product?.variants[0];
   const configurations = product
@@ -236,22 +214,25 @@ export function AdminProductDetails() {
   const colors = product && selectedVariant
     ? product.variants.filter((variant) => variant.ram_gb === selectedVariant.ram_gb && variant.storage_gb === selectedVariant.storage_gb)
     : [];
-  const relatedProducts = products
-    .filter((item) => item.product_id !== product?.product_id)
-    .filter((item) => matchesCatalogSearch(
-      [
-        item.brandName,
-        item.product_name,
-        item.slug,
-        ...item.variants.flatMap((variant) => [
-          variant.sku,
-          variant.color,
-          `${variant.ram_gb} GB RAM`,
-          `${variant.storage_gb} GB`,
-        ]),
-      ],
-      search,
-    ));
+  const relatedProducts = useMemo(
+    () => products
+      .filter((item) => item.slug !== slug)
+      .filter((item) => matchesCatalogSearch(
+        [
+          item.brandName,
+          item.product_name,
+          item.slug,
+          ...item.variants.flatMap((variant) => [
+            variant.sku,
+            variant.color,
+            `${variant.ram_gb} GB RAM`,
+            `${variant.storage_gb} GB`,
+          ]),
+        ],
+        search,
+      )),
+    [products, search, slug],
+  );
 
   function beginEdit(item: CatalogProduct, variant: Variant) {
     setSelectedVariantId(variant.variant_id);
@@ -311,7 +292,7 @@ export function AdminProductDetails() {
       const response = await fetch("/api/admin/catalog", { method: "POST", body: payload });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to save product.");
-      const updatedCatalog = await getCatalog();
+      const updatedCatalog = await loadCatalog(true);
       setCatalog(updatedCatalog);
       setSelectedVariantId(result.variantId ?? selectedVariant.variant_id);
       setForm(null);
@@ -342,7 +323,7 @@ export function AdminProductDetails() {
     document.getElementById("similar-searches")?.scrollIntoView({ behavior: "smooth" });
   }
 
-  if (access === "checking" || loading) {
+  if (access === "checking") {
     return <main className="flex min-h-screen items-center justify-center bg-[#fcfaf7] text-sm text-stone-600">Loading product…</main>;
   }
 
@@ -352,10 +333,15 @@ export function AdminProductDetails() {
         <section className="max-w-md rounded-3xl bg-white p-8 text-center shadow">
           <h1 className="text-2xl font-bold">Admin access required</h1>
           <p className="mt-3 text-sm text-stone-600">This account is not authorized to manage products.</p>
+          {accessNotice && <p role="alert" className="mt-3 text-sm text-red-700">{accessNotice}</p>}
           <button type="button" onClick={signOut} className="mt-5 rounded-full border border-stone-300 px-5 py-2.5 text-sm font-semibold">Return to admin login</button>
         </section>
       </main>
     );
+  }
+
+  if (loading) {
+    return <main className="flex min-h-screen items-center justify-center bg-[#fcfaf7] text-sm text-stone-600">Loading product…</main>;
   }
 
   if (!product) {
@@ -488,7 +474,7 @@ export function AdminProductDetails() {
         {form && selectedVariant && (
           <div id="edit-product">
             <EditForm
-              brands={catalog.brands}
+              brands={catalog?.brands ?? []}
               form={form}
               saving={saving}
               onChange={changeForm}

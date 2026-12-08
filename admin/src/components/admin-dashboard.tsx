@@ -4,41 +4,20 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { consumePendingAdminLogin, normalizeAdminPhone } from "@/lib/admin-auth";
+import {
+  useAdminArea,
+  type AdminBanner,
+  type AdminCatalog,
+  type AdminProduct,
+  type AdminVariant,
+} from "@/components/admin-area-provider";
 import { matchesCatalogSearch } from "@/lib/catalog-search";
 import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
 
-type Banner = {
-  banner_id: number;
-  image_url: string;
-  storage_path: string;
-  alt_text: string;
-  sort_order: number;
-  is_active: boolean;
-};
-type Brand = { brand_id: number; brand_name: string };
-type Product = {
-  product_id: number;
-  brand_id: number;
-  product_name: string;
-  slug: string;
-  description: string | null;
-  is_active: boolean;
-};
-type Variant = {
-  variant_id: number;
-  product_id: number;
-  sku: string;
-  ram_gb: number;
-  storage_gb: number;
-  color: string;
-  price: number;
-  mrp_price: number | null;
-  stock_quantity: number;
-  image_url: string | null;
-  is_active: boolean;
-};
-type Catalog = { brands: Brand[]; products: Product[]; variants: Variant[] };
+type Banner = AdminBanner;
+type Product = AdminProduct;
+type Variant = AdminVariant;
+type Catalog = AdminCatalog;
 type ProductDraft = {
   productId?: number;
   variantId?: number;
@@ -54,7 +33,7 @@ type ProductDraft = {
   mrpPrice: string;
   stockQuantity: string;
 };
-type AccessState = "checking" | "forbidden" | "ready";
+type LoadDataOptions = { refreshCatalog?: boolean; refreshBanners?: boolean };
 
 const emptyDraft: ProductDraft = {
   brandId: "",
@@ -87,10 +66,9 @@ function slugify(value: string) {
 
 export function AdminDashboard() {
   const router = useRouter();
-  const [access, setAccess] = useState<AccessState>("checking");
+  const { access, accessNotice, currentUser, loadCatalog, loadBanners } = useAdminArea();
   const [catalog, setCatalog] = useState<Catalog>({ brands: [], products: [], variants: [] });
   const [banners, setBanners] = useState<Banner[]>([]);
-  const [currentUser, setCurrentUser] = useState("");
   const [notice, setNotice] = useState("");
   const [loadingData, setLoadingData] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -100,27 +78,17 @@ export function AdminDashboard() {
   const [editingBanner, setEditingBanner] = useState<Banner | null>(null);
   const [productModal, setProductModal] = useState(false);
   const [draft, setDraft] = useState<ProductDraft>(emptyDraft);
-  const accessCheckStarted = useRef(false);
   const productListRef = useRef<HTMLDivElement>(null);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (options: LoadDataOptions = {}) => {
     setLoadingData(true);
     try {
-      const [catalogResponse, bannerResponse] = await Promise.all([
-        fetch("/api/admin/catalog", { cache: "no-store" }),
-        fetch("/api/admin/banners", { cache: "no-store" }),
-      ]);
-      const failedResponse = [catalogResponse, bannerResponse].find((response) => !response.ok);
-      if (failedResponse) {
-        const result = await failedResponse.json();
-        throw new Error(result.error || "Unable to load storefront content.");
-      }
       const [catalogData, bannerData] = await Promise.all([
-        catalogResponse.json() as Promise<Catalog>,
-        bannerResponse.json() as Promise<{ banners: Banner[] }>,
+        loadCatalog(options.refreshCatalog),
+        loadBanners(options.refreshBanners),
       ]);
       setCatalog(catalogData);
-      setBanners(bannerData.banners);
+      setBanners(bannerData);
       setNotice("");
     } catch (error) {
       console.error("Unable to load admin content:", error);
@@ -128,112 +96,53 @@ export function AdminDashboard() {
     } finally {
       setLoadingData(false);
     }
-  }, []);
+  }, [loadBanners, loadCatalog]);
 
   useEffect(() => {
-    if (accessCheckStarted.current) return;
-    accessCheckStarted.current = true;
-
-    async function checkAccess() {
-      const supabase = createBrowserSupabaseClient();
-      const { data, error } = await supabase.auth.getUser();
-      if (error) console.error("Unable to read admin session:", error);
-      if (!data.user) {
-        router.replace("/login");
-        return;
-      }
-
-      const pendingLogin = consumePendingAdminLogin();
-      if (pendingLogin?.method === "email-phone") {
-        let loginError: "identity" | "verify" | null = null;
-        const pendingEmail = pendingLogin.email.trim().toLowerCase();
-        const pendingPhone = normalizeAdminPhone(pendingLogin.phone);
-        if (
-          !pendingEmail ||
-          !/^\d{10}$/.test(pendingPhone) ||
-          (data.user.email ?? "").trim().toLowerCase() !== pendingEmail
-        ) {
-          loginError = "identity";
-        } else {
-          const { data: profile, error: profileError } = await supabase
-            .from("profiles")
-            .select("email, phone")
-            .eq("id", data.user.id)
-            .maybeSingle();
-          if (profileError) {
-            console.error("Unable to verify admin login identity:", profileError);
-            loginError = "verify";
-          } else if (
-            !profile?.email ||
-            profile.email.trim().toLowerCase() !== pendingEmail.toLowerCase() ||
-            normalizeAdminPhone(profile.phone ?? "") !== pendingPhone
-          ) {
-            loginError = "identity";
-          }
-        }
-
-        if (loginError) {
-          const { error: signOutError } = await supabase.auth.signOut();
-          if (signOutError) console.error("Unable to clear rejected admin session:", signOutError);
-          router.replace(`/login?loginError=${loginError}`);
-          return;
-        }
-      }
-
-      setCurrentUser(data.user.email ?? "");
-      const response = await fetch("/api/admin/session", { cache: "no-store" });
-      if (response.status === 401) {
-        router.replace("/login");
-        return;
-      }
-      if (response.status === 403) {
-        setAccess("forbidden");
-        return;
-      }
-      if (!response.ok) {
-        setNotice("Unable to verify admin access. Refresh and try again.");
-        setAccess("forbidden");
-        return;
-      }
-      await loadData();
-      setAccess("ready");
-    }
-    void checkAccess();
-  }, [loadData, router]);
+    if (access !== "ready") return;
+    const timer = window.setTimeout(() => void loadData(), 0);
+    return () => window.clearTimeout(timer);
+  }, [access, loadData]);
 
   const activeBanners = useMemo(
     () => banners.filter((banner) => banner.is_active),
     [banners],
   );
-  const productsWithVariants = useMemo(
-    () =>
-      catalog.products
-        .filter((product) => product.is_active)
-        .map((product) => ({
-          ...product,
-          brandName:
-            catalog.brands.find((brand) => brand.brand_id === product.brand_id)?.brand_name ??
-            "Mobile",
-          variants: catalog.variants
-            .filter((variant) => variant.product_id === product.product_id && variant.is_active)
-            .sort((first, second) => first.price - second.price),
-        }))
-        .filter((product) => product.variants.length > 0),
-    [catalog],
-  );
+  const productsWithVariants = useMemo(() => {
+    const brandNames = new Map(catalog.brands.map((brand) => [brand.brand_id, brand.brand_name]));
+    const variantsByProduct = new Map<number, Variant[]>();
+    for (const variant of catalog.variants) {
+      if (!variant.is_active) continue;
+      const variants = variantsByProduct.get(variant.product_id) ?? [];
+      variants.push(variant);
+      variantsByProduct.set(variant.product_id, variants);
+    }
+
+    return catalog.products.flatMap((product) => {
+      if (!product.is_active) return [];
+      const variants = variantsByProduct.get(product.product_id);
+      if (!variants?.length) return [];
+      variants.sort((first, second) => first.price - second.price);
+      return [{
+        ...product,
+        brandName: brandNames.get(product.brand_id) ?? "Mobile",
+        variants,
+      }];
+    });
+  }, [catalog]);
   const visibleProducts = useMemo(() => {
     return productsWithVariants.filter((product) =>
       matchesCatalogSearch(
         [
-        product.brandName,
-        product.product_name,
-        product.slug,
-        ...product.variants.flatMap((variant) => [
-          variant.sku,
-          variant.color,
-          `${variant.ram_gb} GB RAM`,
-          `${variant.storage_gb} GB`,
-        ]),
+          product.brandName,
+          product.product_name,
+          product.slug,
+          ...product.variants.flatMap((variant) => [
+            variant.sku,
+            variant.color,
+            `${variant.ram_gb} GB RAM`,
+            `${variant.storage_gb} GB`,
+          ]),
         ],
         search,
       ),
@@ -313,7 +222,7 @@ export function AdminDashboard() {
       const response = await fetch(`/api/admin/banners/${banner.banner_id}`, { method: "DELETE" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to remove banner.");
-      await loadData();
+      await loadData({ refreshBanners: true });
       setActiveBannerIndex(0);
       setNotice("Banner removed.");
     } catch (error) {
@@ -339,7 +248,7 @@ export function AdminDashboard() {
       if (!response.ok) throw new Error(result.error || "Unable to save banner.");
       setBannerModal(false);
       setEditingBanner(null);
-      await loadData();
+      await loadData({ refreshBanners: true });
       setActiveBannerIndex(0);
       setNotice(editingBanner ? "Banner updated." : "Banner added to the storefront.");
     } catch (error) {
@@ -379,7 +288,7 @@ export function AdminDashboard() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to save product.");
       setProductModal(false);
-      await loadData();
+      await loadData({ refreshCatalog: true });
       setNotice(draft.variantId ? "Product updated." : draft.productId ? "Variant added." : "Mobile added.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Unable to save product.");
@@ -400,7 +309,7 @@ export function AdminDashboard() {
             <p className="mt-3 text-sm leading-6 text-slate-600">
               This Google account does not have admin access.
             </p>
-            {notice && <p role="alert" className="mt-4 text-sm text-red-600">{notice}</p>}
+            {(accessNotice || notice) && <p role="alert" className="mt-4 text-sm text-red-600">{accessNotice || notice}</p>}
             <button
               type="button"
               onClick={signOut}
@@ -486,12 +395,12 @@ export function AdminDashboard() {
       <div id="home" className="mx-auto max-w-7xl space-y-3 px-4 pb-8 pt-3 sm:space-y-4 sm:px-8">
         <section aria-label="Store promotions" className="relative overflow-hidden rounded-[24px] border-[3px] border-[#ffdf00] bg-orange-50">
           {activeBanner ? (
-            <div className="relative aspect-[2464/820]">
+            <div className="relative aspect-[2/1]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={activeBanner.image_url} alt={activeBanner.alt_text} className="h-full w-full object-contain" />
             </div>
           ) : (
-            <div className="flex aspect-[2464/820] items-center justify-center text-sm text-stone-500">
+            <div className="flex aspect-[2/1] items-center justify-center text-sm text-stone-500">
               {loadingData ? "Loading promotions…" : "No promotions available yet."}
             </div>
           )}
@@ -702,7 +611,7 @@ export function AdminDashboard() {
           <form onSubmit={saveBanner} className="space-y-4">
             <label className="block text-sm font-semibold">Banner image {editingBanner ? "(optional)" : <span className="text-red-500">*</span>}
               <input required={!editingBanner} name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" className={`${fieldClass} file:mr-3 file:rounded-full file:border-0 file:bg-orange-100 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-orange-700`} />
-              <span className="mt-1 block text-xs font-normal text-slate-500">JPG, PNG, WebP, or AVIF · maximum 8 MB</span>
+              <span className="mt-1 block text-xs font-normal text-slate-500">Use a 2:1 image for the best fit · JPG, PNG, WebP, or AVIF · maximum 8 MB</span>
             </label>
             <label className="block text-sm font-semibold">Image description
               <input name="altText" maxLength={200} defaultValue={editingBanner?.alt_text ?? ""} placeholder="Describe this promotion" className={fieldClass} />
