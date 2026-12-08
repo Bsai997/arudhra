@@ -106,7 +106,7 @@ export function HeroCarousel({ intervalMs = 5000 }: {
       }}
     >
       <div
-        className="relative aspect-[2464/820] touch-pan-y overflow-hidden rounded-[2.7%/8%] bg-orange-50"
+        className="relative aspect-[2/1] touch-pan-y overflow-hidden rounded-[2.7%/8%] bg-orange-50"
         aria-live={playing && !hovered && !focused && !touching ? "off" : "polite"}
         onPointerDown={(event) => {
           if (event.pointerType !== "touch" || !event.isPrimary) return;
