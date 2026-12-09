@@ -1,14 +1,17 @@
 import { Suspense } from "react";
 import { CheckoutDetails } from "@/components/checkout-details";
+import { CustomerFlowHeader } from "@/components/customer-flow";
 
 export default function CheckoutPage() {
   return (
-    <Suspense
-      fallback={
-        <main className="min-h-screen bg-slate-100 p-8">Loading checkout...</main>
-      }
-    >
-      <CheckoutDetails />
-    </Suspense>
+    <main className="flow-purchase">
+      <CustomerFlowHeader title="Support Arudra" backHref="/cart" />
+      <div className="flow-purchase-content">
+        <h1 className="mb-4">Checkout</h1>
+        <Suspense fallback={<p className="flow-card" role="status">Loading checkout…</p>}>
+          <CheckoutDetails />
+        </Suspense>
+      </div>
+    </main>
   );
 }

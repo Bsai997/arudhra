@@ -97,7 +97,7 @@ export function HeroCarousel({ intervalMs = 5000 }: {
       onFocus={() => setFocused(true)}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}
       onKeyDown={(event) => {
-        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (count < 2 || event.altKey || event.ctrlKey || event.metaKey) return;
         if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
           event.preventDefault();
           const direction = event.key === "ArrowLeft" ? -1 : 1;
@@ -106,10 +106,10 @@ export function HeroCarousel({ intervalMs = 5000 }: {
       }}
     >
       <div
-        className="relative aspect-[2/1] touch-pan-y overflow-hidden rounded-[2.7%/8%] bg-orange-50"
+        className="hero-viewport"
         aria-live={playing && !hovered && !focused && !touching ? "off" : "polite"}
         onPointerDown={(event) => {
-          if (event.pointerType !== "touch" || !event.isPrimary) return;
+          if (count < 2 || event.pointerType !== "touch" || !event.isPrimary) return;
           gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
           event.currentTarget.setPointerCapture(event.pointerId);
           setTouching(true);
@@ -128,7 +128,7 @@ export function HeroCarousel({ intervalMs = 5000 }: {
         onLostPointerCapture={() => { gesture.current = null; setTouching(false); }}
       >
         {visibleSlides.length === 0 && (
-          <div className="flex h-full items-center justify-center px-4 text-sm text-stone-500" role="status">
+          <div className="py-4 text-center text-sm text-stone-500" role="status">
             {loadingBanners ? "Loading promotions…" : "No promotions available."}
           </div>
         )}
@@ -146,10 +146,10 @@ export function HeroCarousel({ intervalMs = 5000 }: {
               hidden={!active && !departing}
               data-slide-motion={moving && (active || departing) ? active ? "enter" : "leave" : undefined}
               data-slide-direction={frame.direction < 0 ? "back" : "forward"}
-              className="absolute inset-0"
+              className="hero-slide"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={slide.src} alt={slide.alt} loading={index === 0 ? "eager" : "lazy"} draggable={false} className="h-full w-full object-contain" />
+              <img src={slide.src} alt={slide.alt} fetchPriority={index === 0 ? "high" : "low"} draggable={false} />
             </div>
           );
         })}
@@ -166,6 +166,9 @@ export function HeroCarousel({ intervalMs = 5000 }: {
             </button>
           )}
 
+          <button type="button" className="hero-arrow hero-arrow-prev" aria-label="Previous banner" onClick={() => navigate(frame.current - 1, -1)}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 6-6 6 6 6" /></svg>
+          </button>
           <div className="hero-pagination" role="group" aria-label="Select a banner">
             {visibleSlides.map((slide, index) => (
               <button key={slide.id} type="button" className="hero-dot" aria-label={`Go to banner ${index + 1}`} aria-current={index === frame.current ? "true" : undefined} onClick={() => navigate(index, index < frame.current ? -1 : 1)}>
@@ -173,9 +176,9 @@ export function HeroCarousel({ intervalMs = 5000 }: {
               </button>
             ))}
           </div>
-          {/* <button type="button" className="hero-arrow hero-arrow-next" aria-label="Next banner" onClick={() => navigate(frame.current + 1, 1)}>
+          <button type="button" className="hero-arrow hero-arrow-next" aria-label="Next banner" onClick={() => navigate(frame.current + 1, 1)}>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
-          </button> */}
+          </button>
         </>
       )}
     </section>

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 type SearchVariant = {
@@ -32,8 +32,23 @@ function lowestPrice(variants: SearchVariant[]) {
 }
 
 export function StorefrontSearch() {
+  return (
+    <Suspense fallback={<div className="storefront-search-shell"><div className="storefront-search" /></div>}>
+      <SearchWithLocation />
+    </Suspense>
+  );
+}
+
+function SearchWithLocation() {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const query = pathname === "/search" ? params.get("q") ?? "" : "";
+  return <SearchBox key={query} initialQuery={query} />;
+}
+
+function SearchBox({ initialQuery }: { initialQuery: string }) {
   const router = useRouter();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [results, setResults] = useState<SearchProduct[]>([]);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -137,13 +152,14 @@ export function StorefrontSearch() {
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (results[0]) openProduct(results[0]);
-    else setOpen(true);
+    setOpen(false);
+    const term = query.trim();
+    router.push(term ? `/search?${new URLSearchParams({ q: term })}` : "/search");
   }
 
   return (
     <div ref={containerRef} className="storefront-search-shell">
-      <form action="#" role="search" className="storefront-search" onSubmit={handleSubmit}>
+      <form action="/search" role="search" className="storefront-search" onSubmit={handleSubmit}>
         <input
           type="search"
           role="combobox"
@@ -156,6 +172,7 @@ export function StorefrontSearch() {
           placeholder="Search in Arudhra Mobiles"
           value={query}
           onFocus={() => setOpen(true)}
+          onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }}
           onChange={(event) => {
             const value = event.target.value;
             requestId.current += 1;

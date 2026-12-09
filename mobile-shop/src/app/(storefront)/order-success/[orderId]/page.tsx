@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CustomerFlowHeader, ShippingTimeline } from "@/components/customer-flow";
 import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -8,7 +9,18 @@ import { createClient } from "@/lib/supabase/client";
 type Order = {
   order_number: string;
   payment_status: string;
+  order_status: string | null;
   total_amount: number;
+};
+
+type ShippingAddress = {
+  recipient_name: string;
+  address_line1: string;
+  address_line2: string | null;
+  landmark: string | null;
+  city: string;
+  state: string;
+  postal_code: string;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -17,10 +29,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function OrderSuccessContent() {
   const { orderId } = useParams<{ orderId: string }>();
+  return <OrderDetails key={orderId} orderId={orderId} />;
+}
+
+function OrderDetails({ orderId }: { orderId: string }) {
+  const validOrderId = /^\d+$/.test(orderId) && Number.isSafeInteger(Number(orderId)) && Number(orderId) > 0;
+  const [address, setAddress] = useState<ShippingAddress | null>(null);
   const [order, setOrder] = useState<Order | null>(null);
   const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
+    if (!validOrderId) return;
     let stopped = false;
     let timeout: number | undefined;
     let attempts = 0;
@@ -95,7 +114,7 @@ function OrderSuccessContent() {
       try {
         const { data, error } = await supabase
           .from("orders")
-          .select("order_number, payment_status, total_amount")
+          .select("order_number, payment_status, order_status, total_amount")
           .eq("order_id", orderId)
           .maybeSingle();
         if (stopped) return;
@@ -105,6 +124,14 @@ function OrderSuccessContent() {
           const currentOrder = data as unknown as Order;
           setOrder(currentOrder);
           if (currentOrder.payment_status === "paid") {
+            void supabase.from("order_addresses")
+              .select("recipient_name, address_line1, address_line2, landmark, city, state, postal_code")
+              .eq("order_id", orderId)
+              .eq("address_type", "shipping")
+              .maybeSingle()
+              .then(({ data: shippingAddress }) => {
+                if (!stopped && shippingAddress) setAddress(shippingAddress as ShippingAddress);
+              });
             await clearPurchasedCart();
             return;
           }
@@ -126,56 +153,60 @@ function OrderSuccessContent() {
       stopped = true;
       if (timeout !== undefined) window.clearTimeout(timeout);
     };
-  }, [orderId]);
+  }, [orderId, validOrderId]);
 
-  const paid = order?.payment_status === "paid";
+  const paid = order?.payment_status.toLowerCase() === "paid";
+  const cancelled = ["cancelled", "canceled"].includes(order?.order_status?.toLowerCase() ?? "");
+  const failed = ["failed", "cancelled", "canceled"].includes(order?.payment_status.toLowerCase() ?? "");
+  const confirmed = paid && !cancelled;
+  const title = confirmed ? "Order Placed!" : cancelled ? "Order cancelled" : failed ? "Payment unsuccessful"
+    : !validOrderId || (timedOut && !order) ? "Order unavailable" : "Confirming your payment…";
 
   return (
-    <main className="mx-auto min-h-[65vh] w-full max-w-5xl px-4 py-6">
-      <section className="mx-auto mt-8 w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-6 sm:p-8 text-center shadow-sm">
-        {paid ? (
-          <>
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-3xl font-bold text-green-700">
-              ✓
-            </div>
-            <h1 className="mt-4 text-2xl font-black">Order placed</h1>
-            <p className="mt-3 text-slate-600">Order number: {order.order_number}</p>
-            <p className="mt-1 text-slate-600">
-              Total: ₹{Number(order.total_amount).toLocaleString("en-IN")}
-            </p>
-          </>
-        ) : (
-          <>
-            <h1 className="text-2xl font-black">Confirming your payment...</h1>
-            <p className="mt-3 text-sm text-slate-600">
-              {timedOut
-                ? "Your payment is still being confirmed. Please check again shortly."
-                : "Please wait while we confirm your order."}
-            </p>
-            {order && <p className="mt-2 text-sm text-slate-500">Order number: {order.order_number}</p>}
-          </>
+    <div className="flow-stack">
+      {confirmed && (
+        <section className="flow-card">
+          <h2>Delivery information</h2>
+          {address ? (
+            <address className="mt-2 text-sm not-italic text-stone-700">
+              <strong>{address.recipient_name}</strong><br />
+              {[address.address_line1, address.address_line2, address.landmark].filter(Boolean).join(", ")}<br />
+              {address.city}, {address.state} · {address.postal_code}
+            </address>
+          ) : <p className="mt-2 text-sm text-stone-600">Delivery address details are currently unavailable.</p>}
+        </section>
+      )}
+      <section className="flow-card flow-success-card" data-paid={confirmed} aria-live="polite">
+        <h1>{title}</h1>
+        {confirmed && <p className="mt-2 font-semibold text-stone-700">Thanks for Supporting Arudhra Mobiles</p>}
+        {order && <p className="mt-3 text-sm text-stone-700">Order number: {order.order_number}</p>}
+        {confirmed && <p className="mt-1 text-sm text-stone-700">Total paid: ₹{Number(order.total_amount).toLocaleString("en-IN")}</p>}
+        {!confirmed && !failed && !cancelled && (
+          <p className="mt-2 text-sm text-stone-600">
+            {!validOrderId || (timedOut && !order)
+              ? "Check My Orders to find orders associated with your account."
+              : timedOut ? "Payment is still being confirmed. Check My Orders again shortly." : "Please wait while we confirm your order."}
+          </p>
         )}
-        <Link
-          href="/"
-          className="mt-6 inline-block rounded-full bg-[#F26921] px-6 py-3 font-bold text-white"
-        >
-          Continue shopping
-        </Link>
       </section>
-    </main>
+      {confirmed && <ShippingTimeline status={order.order_status ?? undefined} />}
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Link href="/" className="flow-button">Continue Shopping</Link>
+        <Link href="/my-orders" className="flow-button flow-button-secondary">My Orders</Link>
+      </div>
+    </div>
   );
 }
 
 export default function OrderSuccessPage() {
   return (
-    <Suspense
-      fallback={
-        <main className="mx-auto min-h-[65vh] w-full max-w-5xl px-4 py-6">
-          <p className="text-slate-600">Confirming your payment...</p>
-        </main>
-      }
-    >
-      <OrderSuccessContent />
-    </Suspense>
+    <main className="flow-purchase">
+      <CustomerFlowHeader title="Support Arudra" backHref="/my-orders" />
+      <div className="flow-purchase-content flow-success">
+        <Suspense fallback={<p role="status" className="flow-card">Confirming your payment…</p>}>
+          <OrderSuccessContent />
+        </Suspense>
+      </div>
+    </main>
   );
 }

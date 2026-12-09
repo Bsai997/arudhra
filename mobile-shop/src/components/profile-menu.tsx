@@ -7,7 +7,6 @@ import { createClient } from "@/lib/supabase/client";
 
 export function ProfileMenu() {
   const [signedIn, setSignedIn] = useState(false);
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 
   useEffect(() => {
     const supabase = createClient();
@@ -15,7 +14,7 @@ export function ProfileMenu() {
     async function checkSession() {
       const { data } = await supabase.auth.getSession();
       setSignedIn(Boolean(data.session));
-      setAvatarUrl(data.session?.user.user_metadata.avatar_url ?? null);
+
     }
 
     checkSession();
@@ -23,43 +22,39 @@ export function ProfileMenu() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setSignedIn(Boolean(session));
-      setAvatarUrl(session?.user.user_metadata.avatar_url ?? null);
     });
 
     return () => subscription.unsubscribe();
   }, []);
 
-  if (!signedIn) {
+  const controlClass = "group grid size-9 place-items-center rounded-full";
+  const mascot = (
+    <Image
+      src="/promotions/mascot.png"
+      width={28}
+      height={28}
+      alt=""
+      unoptimized
+      className="object-contain motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-105"
+    />
+  );
+
+  if (signedIn) {
     return (
-      <button
-        type="button"
-        onClick={() =>
-          window.dispatchEvent(new CustomEvent("open-auth-modal"))
-        }
-        aria-label="Sign in" className="grid size-9 place-items-center rounded-full hover:bg-orange-50"
-      >
-        <Image src="/promotions/mascot.png" width={28} height={28} alt="" />
-      </button>
+      <Link href="/profile" aria-label="Open profile" className={controlClass}>
+        {mascot}
+      </Link>
     );
   }
 
   return (
-    <Link
-      href="/profile"
-      aria-label="Open profile"
-      className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-slate-300 bg-slate-100"
+    <button
+      type="button"
+      onClick={() => window.dispatchEvent(new CustomEvent("open-auth-modal"))}
+      aria-label="Sign in"
+      className={controlClass}
     >
-      {avatarUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={avatarUrl}
-          alt="Profile"
-          className="h-full w-full object-cover"
-          referrerPolicy="no-referrer"
-        />
-      ) : (
-        <Image src="/promotions/mascot.png" width={28} height={28} alt="" />
-      )}
-    </Link>
+      {mascot}
+    </button>
   );
 }

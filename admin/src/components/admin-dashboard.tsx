@@ -329,7 +329,7 @@ export function AdminDashboard() {
 
   return (
     <main className="min-h-screen bg-[#fcfaf7] text-stone-950">
-      <header className="sticky top-0 z-30 border-b border-stone-200 bg-white">
+      <header className="sticky top-0 z-30 border-b border-orange-200 bg-[#fff3e9] shadow-sm">
         <div className="mx-auto flex min-h-[68px] max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-8">
           <Link href="/dashboard" className="flex shrink-0 items-center gap-2 font-bold tracking-tight">
             <Image src="/promotions/favicon.ico" width={30} height={30} alt="" />
@@ -354,7 +354,7 @@ export function AdminDashboard() {
             <button
               type="button"
               onClick={signOut}
-              className="rounded-full border border-stone-300 px-3 py-2 text-xs font-semibold hover:bg-stone-50"
+              className="rounded-full border border-orange-300 bg-white px-3 py-2 text-xs font-semibold text-[#713112] hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-orange-800"
             >
               Sign out
             </button>
@@ -374,7 +374,7 @@ export function AdminDashboard() {
           )}
           <button type="submit" aria-label="Search" className="text-lg text-stone-500">⌕</button>
         </form>
-        <nav aria-label="Shop navigation" className="mx-auto flex max-w-7xl items-center justify-between gap-4 overflow-x-auto border-t border-stone-100 px-4 py-3 text-xs text-stone-700 sm:px-8 sm:text-sm">
+        <nav aria-label="Admin navigation" className="mx-auto flex max-w-7xl items-center justify-between gap-4 overflow-x-auto border-t border-stone-100 px-4 py-3 text-xs text-stone-700 sm:px-8 sm:text-sm">
           <a href="#home" className="whitespace-nowrap hover:text-orange-700">Home</a>
           <a href="#brand-mobiles" className="whitespace-nowrap hover:text-orange-700">All Mobiles</a>
           <a href="#brand-mobiles" className="whitespace-nowrap hover:text-orange-700">Latest Launches</a>

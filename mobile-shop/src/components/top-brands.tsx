@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AllMobiles, type Brand } from "@/components/all-mobiles";
-import { createClient } from "@/lib/supabase/client";
+import { loadStorefrontCatalog } from "@/lib/storefront-catalog";
 
 const brandOrder = ["apple", "samsung", "realme", "oneplus", "motorola", "vivo", "xiaomi", "huawei", "tecno", "infinix"];
 const circularLogos = new Set(["xiaomi", "tecno", "infinix"]);
@@ -23,40 +23,14 @@ export function TopBrands() {
 
   useEffect(() => {
     async function loadBrands() {
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("brands")
-        .select(`
-          brand_id,
-          brand_name,
-          logo_url,
-          products (
-            product_id,
-            product_name,
-            slug,
-            is_active,
-            product_variants (
-              variant_id,
-              color,
-              ram_gb,
-              storage_gb,
-              price,
-              mrp_price,
-              image_url,
-              stock_quantity,
-              is_active
-            )
-          )
-        `)
-        .order("brand_name");
-
-      if (error) {
-        console.error("Unable to load brands:", error.message);
-      } else {
-        setBrands(((data as Brand[]) ?? []).sort((a, b) => brandPosition(a.brand_name) - brandPosition(b.brand_name)));
+      try {
+        const catalog = await loadStorefrontCatalog();
+        setBrands(catalog.sort((a, b) => brandPosition(a.brand_name) - brandPosition(b.brand_name)));
+      } catch (error) {
+        console.error("Unable to load brands:", error);
+      } finally {
+        setLoading(false);
       }
-
-      setLoading(false);
     }
 
     loadBrands();
@@ -79,7 +53,7 @@ export function TopBrands() {
         brands={brands}
         loading={loading}
         selectedBrand={selectedBrand}
-        onShowAll={() => selectBrand(null)}
+
       />
 
       <section id="brands" className="mt-5 py-3">
@@ -99,7 +73,7 @@ export function TopBrands() {
                 data-reveal="pending"
                 data-reveal-stagger="brand"
                 aria-pressed={selectedBrandId === brand.brand_id}
-                className={`flex h-14 min-w-0 items-center justify-center rounded-xl p-1 transition-colors hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-orange-700 sm:h-24 sm:p-2 ${
+                className={`flex h-14 min-w-0 items-center justify-center rounded-xl p-1 transition-colors hover:bg-orange-50 motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-orange-700 sm:h-24 sm:p-2 ${
                   selectedBrandId === brand.brand_id
                     ? "border-orange-500 ring-2 ring-orange-100"
                     : "border-slate-200"

@@ -31,13 +31,36 @@
   bottom: clamp(2px, .8vw, 10px);
   display: flex;
   align-items: center;
+  max-width: 80%;
+  overflow-x: auto;
+  scrollbar-width: none;
   padding-inline: 5px;
   border-radius: 999px;
-  background: rgb(0 0 0 / 30%);
+  background: rgb(0 0 0 / 62%);
   transform: translateX(-50%);
 }
 
 
+
+.storefront-hero-carousel .hero-dot {
+  display: grid;
+  flex: none;
+  min-width: 28px;
+  min-height: 28px;
+  place-items: center;
+  border-radius: 999px;
+}
+
+.storefront-hero-carousel .hero-dot span {
+  width: 8px;
+  height: 8px;
+  margin-inline: 5px;
+  border-radius: 999px;
+  background: #fff;
+  opacity: .65;
+}
+
+.storefront-hero-carousel .hero-dot[aria-current] span { width: 26px; opacity: 1; }
 
 .storefront-hero-carousel .hero-pause {
   position: absolute;
@@ -62,7 +85,25 @@
   box-shadow: 0 0 0 2px #201109;
 }
 
-.storefront-hero-carousel [data-slide-motion="leave"] { visibility: hidden; }
+.storefront-hero-carousel .hero-viewport {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2.7% / 8%;
+  touch-action: pan-y;
+}
+
+.storefront-hero-carousel .hero-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The active image sets the height. The departing slide only overlays it. */
+.storefront-hero-carousel [data-slide-motion="leave"] {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .storefront-hero-carousel [data-slide-motion] {
@@ -89,4 +130,3 @@
   from { transform: translateX(0); visibility: visible; }
   to { transform: translateX(calc(-1 * var(--slide-offset))); visibility: hidden; }
 }
-
