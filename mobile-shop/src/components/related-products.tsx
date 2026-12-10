@@ -121,7 +121,7 @@ export function RelatedProducts({ currentProductId, brandId, reference }: Relate
                   storageGb: variant.storage_gb,
                   price: variant.price,
                   mrpPrice: mrp ?? variant.price,
-                }} className="product-action product-action-primary mt-2" />
+                }} className="mt-2 w-full" />
               </article>
             );
           })}

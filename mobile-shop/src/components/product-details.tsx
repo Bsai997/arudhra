@@ -179,10 +179,10 @@ function ProductDetailsForSlug({ slug }: { slug: string }) {
                   </p>
                 </section>
                 <div className="product-purchase">
-                  <AddToCartButton item={cartItem} disabled={!isInStock(variant)} className="product-action product-action-secondary" />
+                  <AddToCartButton item={cartItem} disabled={!isInStock(variant)} className="w-full" />
                   <BuyNowButton item={cartItem} disabled={!isInStock(variant)} className="product-action product-action-primary" />
+                  <button type="button" disabled className="product-action product-whatsapp">Order through WhatsApp</button>
                 </div>
-                <p className="mt-2 text-xs text-stone-600">WhatsApp ordering unavailable</p>
               </>
             ) : <p className="mt-4 text-sm font-medium text-stone-600">Currently unavailable</p>}
           </div>
@@ -190,9 +190,32 @@ function ProductDetailsForSlug({ slug }: { slug: string }) {
         <section aria-labelledby="product-support-title" className="product-support">
           <h2 id="product-support-title" className="mb-3 text-lg font-bold tracking-tight sm:text-xl">Arudra&apos;s Support</h2>
           <ul>
-            <li>DTDC Safe Delivery</li>
-            <li>Return in 7 Days</li>
-            <li>1 Year Warranty</li>
+            <li>
+              <svg aria-hidden="true" viewBox="0 0 48 48" fill="none">
+                  <path d="M5 14h23v20H5zM28 21h8l7 8v5H28z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                  <circle cx="14" cy="36" r="3.5" fill="white" stroke="currentColor" strokeWidth="1.8" />
+                  <circle cx="36" cy="36" r="3.5" fill="white" stroke="currentColor" strokeWidth="1.8" />
+                  <path d="M9 10h13M6 6h11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+              <span>DTDC Safe<br /> Delivery</span>
+            </li>
+            <li>
+              <svg aria-hidden="true" viewBox="0 0 48 48" fill="none">
+                  <path d="m24 5 17 9.5v19L24 43 7 33.5v-19L24 5Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                  <path d="m7.5 14.5 16.5 9 16.5-9M24 24v19M15.5 9.8l17 9.6" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                  <path d="m30 30 9 9m0-7v7h-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              <span>Return in<br /> 7 Days</span>
+            </li>
+            <li>
+              <svg aria-hidden="true" viewBox="0 0 48 48" fill="none">
+                  <rect x="7" y="10" width="32" height="31" rx="5" stroke="currentColor" strokeWidth="1.8" />
+                  <path d="M15 5v10M31 5v10M7 19h32" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                  <circle cx="36" cy="34" r="8" fill="white" stroke="currentColor" strokeWidth="1.8" />
+                  <path d="M36 29v5l3 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+              <span>1 Year<br /> Warranty</span>
+            </li>
           </ul>
         </section>
         <RelatedProducts currentProductId={product.product_id} brandId={product.brand_id} reference={variant} />

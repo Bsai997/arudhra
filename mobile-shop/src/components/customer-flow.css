@@ -12,7 +12,19 @@
 .flow-artwork > img { width: clamp(145px, 47vw, 225px); height: clamp(145px, 47vw, 225px); object-fit: contain; }
 .flow-star { position: absolute; z-index: -1; width: min(320px, 95%); aspect-ratio: 1; top: -12%; background: #ffd634; opacity: .94; }
 .flow-wordmark { display: flex; align-items: center; gap: 7px; margin-top: 5px; text-shadow: 0 1px 3px #662c11; font-weight: 800; }
-.flow-trust { color: #fff7cb; font-size: 1.125rem; font-weight: 750; text-shadow: 0 1px 3px #662c11; }
+.flow-registration-promotion { background: var(--brand-orange); }
+.flow-registration-brand { padding-block: 4px 32px; gap: 10px; }
+.flow-registration-art {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(6px, 1.8vw, 16px);
+  width: min(100%, 36rem);
+}
+.flow-registration-art img { display: block; width: 100%; height: auto; object-fit: contain; }
+@media (min-width: 960px) {
+  .flow-artwork.flow-registration-brand { padding-inline: clamp(24px, 3vw, 48px); gap: 22px; }
+}
 .flow-auth-panel { min-width: 0; z-index: 1; margin-top: -18px; display: grid; place-items: center; padding: clamp(18px, 5vw, 44px); border-radius: 22px 22px 0 0; background: white; }
 .flow-form-inner { width: min(100%, 27rem); min-width: 0; }
 .flow-registration-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }

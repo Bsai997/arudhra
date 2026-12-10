@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import "./product-actions.css";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -151,7 +152,7 @@ export function AddToCartButton({
       type="button"
       onClick={() => void run(addToCart)}
       disabled={disabled || pending}
-      className={`${className || "mt-3 w-full rounded-full bg-amber-500 py-3 text-sm font-black text-slate-950 disabled:cursor-not-allowed disabled:opacity-50"} ${isAdded ? "brightness-90" : ""}`}
+      className={"add-to-cart " + (className || "mt-3 w-full")}
       aria-live="polite"
     >
       {isAdded ? "Added ✓" : "Add to Cart"}

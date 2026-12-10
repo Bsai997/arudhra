@@ -103,7 +103,7 @@ function ProductCard({ product, variant, featured = false }: {
               price: variant.price,
               mrpPrice: mrp ?? variant.price,
             }}
-            className={`mt-1.5 min-h-10 rounded-full bg-[#B83C08] px-3 text-sm font-semibold text-white transition-colors hover:bg-[#9F3308] active:bg-[#8F2A06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 ${featured ? "w-fit" : "w-full"}`}
+            className={featured ? "mt-1.5 w-fit" : "mt-1.5 w-full"}
           />}
           {variant && <p className={inStock ? "mt-2 text-xs text-green-800" : "mt-2 text-sm text-neutral-600"}>{inStock ? "In stock" : "Out of stock"}</p>}
         </div>
@@ -199,7 +199,7 @@ export function AllMobiles({ brands, loading, selectedBrand }: {
       <section id="deals">
         <h2 data-reveal="pending" className="mb-3 text-xl font-bold tracking-tight">Top Offers</h2>
         <div className="grid grid-cols-[min(26%,15rem)_minmax(0,1fr)] gap-2 sm:gap-3">
-        <Image data-reveal="pending" src="/promotions/accessories-bundle.png" alt="Arudra Mega Offers" width={654} height={644} sizes="25vw" className="h-auto w-full self-center" />
+        <Image data-reveal="pending" src="/promotions/accessories-bundle.png" loading="eager" alt="Arudra Mega Offers" width={654} height={644} sizes="25vw" className="h-auto w-full self-center" />
         <div className="flex min-h-32 flex-col overflow-hidden rounded-2xl border-2 border-[#FFDD00] bg-orange-50/30 sm:flex-row">
           {featured ? <ProductCard product={featured} variant={featured.variant} featured /> : <p className="m-auto p-3 text-sm">{loading ? "Loading featured offer…" : "Featured offers are currently unavailable."}</p>}
           <div role="group" aria-label="Featured accessories" data-reveal="pending" data-reveal-delay="section" className="flex items-center justify-center gap-3 bg-[#FF681F] px-2 py-2 sm:w-[30%] sm:shrink-0 sm:flex-col sm:gap-0 sm:rounded-l-[24%] sm:px-4">

@@ -28,16 +28,18 @@ export function AuthPresentation({ registration = false, children }: { registrat
   return (
     <main className="flow-auth">
       <div className="flow-auth-grid">
-        <section className="flow-promotion" aria-label="Arudhra Mobiles promotion">
+        <section className={registration ? "flow-promotion flow-registration-promotion" : "flow-promotion"} aria-label={registration ? "Arudhra Mobiles" : "Arudhra Mobiles promotion"}>
           <CustomerFlowHeader backHref={registration ? "/login" : "/"} historyBack={!registration} />
-          <div className="flow-artwork">
-            <div className="auth-star flow-star" aria-hidden="true" />
+          <div className={registration ? "flow-artwork flow-registration-brand" : "flow-artwork"}>
             {registration ? (
-              <Image src="/promotions/iphone18pro.png" width={634} height={634} alt="" priority />
-            ) : (
+              <div className="flow-registration-art">
+                <Image src="/promotions/manyphones.png" loading="eager" width={416} height={252} alt="" sizes="(min-width: 960px) 320px, 50vw" />
+                <Image src="/promotions/trusted.png" loading="eager" width={414} height={184} alt="Trusted by 93,000+" sizes="(min-width: 960px) 275px, 44vw" />
+              </div>
+            ) : <>
+              <div className="auth-star flow-star" aria-hidden="true" />
               <Image src={loginArtwork} alt="Chala happy ga undandi!" priority />
-            )}
-            {registration && <p className="flow-trust">Trusted by <strong>93,000+</strong></p>}
+            </>}
             <p className="flow-wordmark"><Image src="/favicon.ico" width={24} height={24} alt="" /> Arudhra Mobiles</p>
           </div>
         </section>

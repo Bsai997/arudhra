@@ -25,14 +25,14 @@ export function HeroCarousel({ intervalMs = 5000 }: {
   const [visibleSlides, setVisibleSlides] = useState<readonly BannerSlide[]>([]);
   const [loadingBanners, setLoadingBanners] = useState(true);
   const [frame, setFrame] = useState({ current: 0, previous: 0, direction: 1 });
-  const [playback, setPlayback] = useState<boolean | null>(null);
+  const [autoplay, setAutoplay] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [touching, setTouching] = useState(false);
   const gesture = useRef<{ id: number; x: number; y: number } | null>(null);
   const reducedMotion = useSyncExternalStore(subscribeToMotion, () => window.matchMedia(motionQuery).matches, () => false);
   const pageVisible = useSyncExternalStore(subscribeToVisibility, () => !document.hidden, () => true);
-  const playing = !reducedMotion && playback !== false;
+  const playing = !reducedMotion && autoplay;
   const count = visibleSlides.length;
   const activeIndex = frame.current;
 
@@ -92,6 +92,7 @@ export function HeroCarousel({ intervalMs = 5000 }: {
       aria-roledescription="carousel"
       className="storefront-hero-carousel"
       data-reveal="entered"
+      tabIndex={count > 1 && reducedMotion ? 0 : undefined}
       onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
       onPointerLeave={(event) => { if (event.pointerType === "mouse") setHovered(false); }}
       onFocus={() => setFocused(true)}
@@ -121,6 +122,9 @@ export function HeroCarousel({ intervalMs = 5000 }: {
           setTouching(false);
           const x = event.clientX - start.x;
           const y = event.clientY - start.y;
+          if (!reducedMotion && Math.abs(x) < 10 && Math.abs(y) < 10) {
+            setAutoplay((enabled) => !enabled);
+          }
           if (Math.abs(x) < 35 || Math.abs(x) <= Math.abs(y)) return;
           const direction = x < 0 ? 1 : -1;
           navigate(frame.current + direction, direction);
@@ -154,32 +158,10 @@ export function HeroCarousel({ intervalMs = 5000 }: {
           );
         })}
       </div>
-      {count > 1 && (
-        <>
-          {!reducedMotion && (
-            <button
-              type="button"
-              className="hero-pause"
-              onClick={() => setPlayback(!playing)}
-            >
-              {playing ? "Pause banner autoplay" : "Play banner autoplay"}
-            </button>
-          )}
-
-          <button type="button" className="hero-arrow hero-arrow-prev" aria-label="Previous banner" onClick={() => navigate(frame.current - 1, -1)}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 6-6 6 6 6" /></svg>
-          </button>
-          <div className="hero-pagination" role="group" aria-label="Select a banner">
-            {visibleSlides.map((slide, index) => (
-              <button key={slide.id} type="button" className="hero-dot" aria-label={`Go to banner ${index + 1}`} aria-current={index === frame.current ? "true" : undefined} onClick={() => navigate(index, index < frame.current ? -1 : 1)}>
-                <span aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-          <button type="button" className="hero-arrow hero-arrow-next" aria-label="Next banner" onClick={() => navigate(frame.current + 1, 1)}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
-          </button>
-        </>
+      {count > 1 && !reducedMotion && (
+        <button type="button" className="sr-only hero-playback" onClick={() => setAutoplay((enabled) => !enabled)}>
+          {autoplay ? "Pause banner autoplay" : "Play banner autoplay"}
+        </button>
       )}
     </section>
   );

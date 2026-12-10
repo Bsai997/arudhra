@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AddToCartButton } from "./product-actions";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { loadStorefrontCatalog } from "@/lib/storefront-catalog";
@@ -106,7 +107,20 @@ export function SearchResults() {
                       <p className="text-xl font-bold tabular-nums">{price.format(variant.price)}</p>
                       {savings(variant) > 0 && <p className="flex flex-wrap gap-x-2 text-xs"><span className="font-semibold text-green-800">Save {price.format(savings(variant))}</span><s className="text-stone-600">MRP {price.format(variant.mrp_price!)}</s></p>}
                       {(variant.stock_quantity ?? 0) <= 0 && <p className="text-xs text-stone-600">Out of stock</p>}
-                      <Link href={`/product/${product.slug}`} className="mt-auto rounded-lg bg-[#ab380a] px-3 py-2 text-sm font-semibold text-white hover:bg-[#8e2e09] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-800">Buy in Arudra</Link>
+                      <div className="mt-auto flex w-full flex-wrap gap-2">
+                        <Link href={`/product/${product.slug}`} className="inline-flex min-h-11 items-center rounded-lg bg-[#ab380a] px-3 py-2 text-sm font-semibold text-white hover:bg-[#8e2e09] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-800">Buy in Arudra</Link>
+                        {(variant.stock_quantity ?? 0) > 0 && <AddToCartButton item={{
+                          variantId: variant.variant_id,
+                          productId: product.product_id,
+                          productName: product.product_name,
+                          brandName: brand.brand_name,
+                          imageUrl: variant.image_url ?? "",
+                          ramGb: variant.ram_gb,
+                          storageGb: variant.storage_gb,
+                          price: variant.price,
+                          mrpPrice: variant.mrp_price ?? variant.price,
+                        }} className="w-fit" />}
+                      </div>
                     </div>
                   </article>
                 ))}
