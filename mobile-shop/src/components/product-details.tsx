@@ -181,7 +181,7 @@ function ProductDetailsForSlug({ slug }: { slug: string }) {
                 <div className="product-purchase">
                   <AddToCartButton item={cartItem} disabled={!isInStock(variant)} className="w-full" />
                   <BuyNowButton item={cartItem} disabled={!isInStock(variant)} className="product-action product-action-primary" />
-                  <button type="button" disabled className="product-action product-whatsapp">Order through WhatsApp</button>
+                  <button type="button" disabled className="product-action product-whatsapp">WhatsApp ordering unavailable</button>
                 </div>
               </>
             ) : <p className="mt-4 text-sm font-medium text-stone-600">Currently unavailable</p>}

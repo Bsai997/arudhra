@@ -30,8 +30,8 @@
 .flow-registration-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .flow-form-inner h1 { text-align: center; font-size: clamp(1.65rem, 4vw, 2.15rem); font-weight: 800; line-height: 1.15; }
 .flow-form-inner .auth-field, .flow-form-inner input[type="tel"] { min-height: 44px; font-size: 1rem; }
-.flow-button { display: inline-flex; justify-content: center; align-items: center; min-height: 46px; border-radius: 12px; padding: 10px 16px; text-align: center; background: #b83c08; color: white; font-weight: 750; }
-.flow-button:not(:disabled):hover { background: #963007; }
+.flow-button { display: inline-flex; justify-content: center; align-items: center; min-height: 46px; border-radius: 12px; padding: 10px 16px; text-align: center; background: #F26921; color: white; font-weight: 750; }
+.flow-button:not(:disabled):hover { background: #DE5E1C; }
 .flow-button:not(:disabled):active { filter: brightness(.9); }
 .flow-button:disabled { opacity: .54; cursor: not-allowed; }
 .flow-button-secondary { background: white; color: #963007; border: 1px solid #e3ad94; }

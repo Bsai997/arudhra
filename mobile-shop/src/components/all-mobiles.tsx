@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
 import "./all-mobiles.css";
 import { CatalogFilters, readCatalogFilters } from "./catalog-filters";
 
@@ -118,15 +117,6 @@ export function AllMobiles({ brands, loading, selectedBrand }: {
   selectedBrand: Brand | null;
 }) {
   const params = useSearchParams();
-  const catalogRef = useRef<HTMLDivElement>(null);
-  const [scrollEdges, setScrollEdges] = useState({ previous: false, next: false });
-
-  function scrollCatalog(direction: number) {
-    const catalog = catalogRef.current;
-    if (!catalog) return;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    catalog.scrollBy({ left: direction * catalog.clientWidth * 0.85, behavior: reducedMotion ? "auto" : "smooth" });
-  }
   const query = (params.get("q") ?? "").trim();
   const { brand: brandId, ram, storage, minPrice, maxPrice, stock: inStock, sort } = readCatalogFilters(params);
   const matchesVariant = (variant: Variant) =>
@@ -166,26 +156,6 @@ export function AllMobiles({ brands, loading, selectedBrand }: {
       return [{ ...product, variant }];
     });
   const visibleCount = visible.length;
-  useEffect(() => {
-    const catalog = catalogRef.current;
-    if (!catalog) return;
-
-    function updateEdges() {
-      if (!catalog) return;
-      const previous = catalog.scrollLeft > 2;
-      const next = catalog.scrollLeft + catalog.clientWidth < catalog.scrollWidth - 2;
-      setScrollEdges((current) => current.previous === previous && current.next === next ? current : { previous, next });
-    }
-
-    const observer = new ResizeObserver(updateEdges);
-    observer.observe(catalog);
-    catalog.addEventListener("scroll", updateEdges, { passive: true });
-    updateEdges();
-    return () => {
-      observer.disconnect();
-      catalog.removeEventListener("scroll", updateEdges);
-    };
-  }, [visibleCount]);
 
   if (sort === "low") visible.sort((a, b) => (a.variant?.price ?? Infinity) - (b.variant?.price ?? Infinity));
   if (sort === "high") visible.sort((a, b) => (b.variant?.price ?? -Infinity) - (a.variant?.price ?? -Infinity));
@@ -236,11 +206,11 @@ export function AllMobiles({ brands, loading, selectedBrand }: {
         />
         {visible.length > 0 ? (
           <div className="catalog-frame">
-          <div ref={catalogRef} role="region" tabIndex={0} aria-label="Scrollable product cards" className="catalog-scroll catalog-two-rows">
-            {visible.map((product) => <ProductCard key={product.product_id} product={product} variant={product.variant} />)}
-          </div>
-          <button type="button" className="catalog-arrow catalog-arrow-prev" aria-label="Previous mobiles" disabled={!scrollEdges.previous} onClick={() => scrollCatalog(-1)}>‹</button>
-          <button type="button" className="catalog-arrow catalog-arrow-next" aria-label="Next mobiles" disabled={!scrollEdges.next} onClick={() => scrollCatalog(1)}>›</button>
+          {[0, 1].map((rowIndex) => (
+            <div key={rowIndex} role="region" tabIndex={0} aria-label={`Mobiles row ${rowIndex + 1}`} className="catalog-scroll catalog-discounts">
+              {visible.filter((_, index) => index % 2 === rowIndex).map((product) => <ProductCard key={product.product_id} product={product} variant={product.variant} />)}
+            </div>
+          ))}
           </div>
         ) : <p className="p-4 text-sm text-neutral-600">{loading ? "Loading mobiles…" : "No mobiles match. Try clearing your filters."}</p>}
       </section>

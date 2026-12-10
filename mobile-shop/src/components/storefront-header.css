@@ -30,6 +30,7 @@
 .storefront-identity { grid-area: identity; display: flex; align-items: center; min-width: 0; }
 .storefront-logo { display: flex; align-items: center; gap: 6px; font-size: clamp(.76rem, 3.8vw, 1.08rem); font-weight: 800; line-height: 1.1; }
 .storefront-logo img { flex: none; }
+.storefront-logo span { color: #fff; }
 .storefront-orders { grid-area: orders; display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 44px; min-height: 44px; font-size: .85rem; font-weight: 700; white-space: nowrap; }
 .storefront-orders span { display: none; }
 .storefront-profile { grid-area: profile; }

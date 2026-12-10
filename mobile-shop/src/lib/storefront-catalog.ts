@@ -1,7 +1,20 @@
 import type { Brand } from "@/components/all-mobiles";
 import { createClient } from "@/lib/supabase/client";
 
-export async function loadStorefrontCatalog(): Promise<Brand[]> {
+const CACHE_MS = 60_000;
+let cached: { at: number; promise: Promise<Brand[]> } | null = null;
+
+export function loadStorefrontCatalog(): Promise<Brand[]> {
+  if (cached && Date.now() - cached.at < CACHE_MS) return cached.promise;
+  const promise = fetchCatalog();
+  cached = { at: Date.now(), promise };
+  promise.catch(() => {
+    if (cached?.promise === promise) cached = null;
+  });
+  return promise;
+}
+
+async function fetchCatalog(): Promise<Brand[]> {
   const supabase = createClient();
   const { data, error } = await supabase
    .from("brands")
