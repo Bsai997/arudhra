@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import "./product-actions.css";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 export type CartVariant = {
@@ -16,6 +17,25 @@ export type CartVariant = {
   mrpPrice: number;
 };
 
+function usePendingAction() {
+  const running = useRef(false);
+  const [pending, setPending] = useState(false);
+
+  async function run(action: () => Promise<void>) {
+    if (running.current) return;
+    running.current = true;
+    setPending(true);
+    try {
+      await action();
+    } finally {
+      running.current = false;
+      setPending(false);
+    }
+  }
+
+  return { pending, run };
+}
+
 type ActionProps = {
   item: CartVariant;
   quantity?: number;
@@ -29,6 +49,7 @@ export function AddToCartButton({
   className = "",
   disabled = false,
 }: ActionProps) {
+  const { pending, run } = usePendingAction();
   const [addedVariantId, setAddedVariantId] = useState<number | null>(null);
   const feedbackTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -129,9 +150,9 @@ export function AddToCartButton({
   return (
     <button
       type="button"
-      onClick={addToCart}
-      disabled={disabled}
-      className={`${className || "mt-3 w-full rounded-full bg-amber-500 py-3 text-sm font-black text-slate-950 disabled:cursor-not-allowed disabled:opacity-50"} ${isAdded ? "brightness-90" : ""}`}
+      onClick={() => void run(addToCart)}
+      disabled={disabled || pending}
+      className={"add-to-cart " + (className || "mt-3 w-full")}
       aria-live="polite"
     >
       {isAdded ? "Added ✓" : "Add to Cart"}
@@ -146,6 +167,8 @@ export function BuyNowButton({
   disabled = false,
 }: ActionProps) {
   const router = useRouter();
+  const { pending, run } = usePendingAction();
+  const [navigating, startNavigation] = useTransition();
 
   async function buyNow() {
     const supabase = createClient();
@@ -154,16 +177,16 @@ export function BuyNowButton({
       window.dispatchEvent(new CustomEvent("open-auth-modal"));
       return;
     }
-    router.push(
-      `/checkout?variant=${item.variantId}&quantity=${Math.max(1, quantity)}`,
-    );
+    startNavigation(() => {
+      router.push(`/checkout?variant=${item.variantId}&quantity=${Math.max(1, quantity)}`);
+    });
   }
 
   return (
     <button
       type="button"
-      onClick={buyNow}
-      disabled={disabled}
+      onClick={() => void run(buyNow)}
+      disabled={disabled || pending || navigating}
       className={
         className ||
         "mt-3 w-full rounded-full bg-orange-600 py-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:opacity-50"

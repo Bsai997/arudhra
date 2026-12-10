@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import "@/components/customer-flow.css";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -37,6 +38,7 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [addressMessage, setAddressMessage] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -115,15 +117,15 @@ export default function ProfilePage() {
       address.postal_code,
     ];
     if (requiredFields.some((value) => !value.trim())) {
-      setMessage("Name, phone, address, city, state, and postal code are required.");
+      setAddressMessage("Name, phone, address, city, state, and postal code are required.");
       return;
     }
     if (!/^\d{10}$/.test(address.phone.trim())) {
-      setMessage("Enter a valid 10-digit mobile number.");
+      setAddressMessage("Enter a valid 10-digit mobile number.");
       return;
     }
     setSaving(true);
-    setMessage("");
+    setAddressMessage("");
     const supabase = createClient();
     const { data } = await supabase.auth.getSession();
     if (!data.session) return;
@@ -141,12 +143,12 @@ export default function ProfilePage() {
 
     setSaving(false);
     if (error) {
-      setMessage("Could not save address.");
+      setAddressMessage("Could not save address.");
       return;
     }
 
     setAddress(emptyAddress);
-    setMessage("Address saved.");
+    setAddressMessage("Address saved.");
     window.location.reload();
   }
 
@@ -230,8 +232,8 @@ export default function ProfilePage() {
               {message && <p className="mt-3 text-sm font-bold">{message}</p>}
             </section>
 
-            <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-              <h2 className="text-xl font-bold">Saved Addresses</h2>
+            <section id="shipping-address" className="flow-card flow-address-form">
+              <h2>Saved Addresses</h2>
               {addresses.map((item) => (
                 <div key={item.address_id} className="mt-4 rounded border border-slate-200 p-4">
                   <div className="flex items-start justify-between gap-3">
@@ -251,42 +253,45 @@ export default function ProfilePage() {
                 </div>
               ))}
 
-              <div className="mt-5 grid gap-3 md:grid-cols-2">
-                {([
-                  ["recipient_name", "Recipient name"],
-                  ["phone", "Mobile number"],
-                  ["address_line1", "Address line 1"],
-                  ["address_line2", "Address line 2"],
-                  ["landmark", "Landmark"],
-                  ["city", "City"],
-                  ["state", "State"],
-                  ["postal_code", "Postal code"],
-                ] as const).map(([field, label]) => (
-                  <label key={field} className="text-sm font-bold">
-                    {label}
-                    <input
-                      value={address[field]}
-                      onChange={(event) => setAddress((current) => ({ ...current, [field]: event.target.value }))}
-                      required={[
-                        "recipient_name",
-                        "phone",
-                        "address_line1",
-                        "city",
-                        "state",
-                        "postal_code",
-                      ].includes(field)}
-                      className="mt-2 w-full rounded border border-slate-300 px-3 py-3 font-normal"
-                    />
+              <form className="mt-5" onSubmit={(event) => { event.preventDefault(); void saveAddress(); }}>
+                <fieldset className="flow-address-fields min-w-0">
+                  <legend className="mb-3 w-full text-center text-lg font-bold">Enter your Address</legend>
+                  {([
+                    ["address_line1", "Flat / House / Building Name", "address-line1", true],
+                    ["address_line2", "Area / Street / Village", "address-line2", true],
+                    ["postal_code", "Pincode", "postal-code", false],
+                    ["city", "City", "address-level2", false],
+                    ["state", "State", "address-level1", true],
+                    ["landmark", "Landmark (optional)", "off", true],
+                    ["recipient_name", "Name", "name", true],
+                    ["phone", "Number", "tel-national", true],
+                  ] as const).map(([field, label, autocomplete, wide]) => (
+                    <label key={field} className={wide ? "flow-address-wide min-w-0 text-sm font-semibold" : "min-w-0 text-sm font-semibold"}>
+                      {label}
+                      <input
+                        value={address[field]}
+                        onChange={(event) => setAddress((current) => ({ ...current, [field]: event.target.value }))}
+                        required={field !== "address_line2" && field !== "landmark"}
+                        autoComplete={autocomplete}
+                        type={field === "phone" ? "tel" : "text"}
+                        inputMode={field === "postal_code" || field === "phone" ? "numeric" : undefined}
+                        maxLength={field === "postal_code" ? 6 : field === "phone" ? 10 : undefined}
+                        pattern={field === "postal_code" ? "[1-9][0-9]{5}" : field === "phone" ? "[6-9][0-9]{9}" : undefined}
+                        title={field === "postal_code" ? "Enter a six-digit Indian pincode" : field === "phone" ? "Enter a valid ten-digit Indian mobile number" : undefined}
+                        className="auth-field mt-1.5 font-normal"
+                      />
+                    </label>
+                  ))}
+                  <label className="flow-address-wide flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={address.is_default} onChange={(event) => setAddress((current) => ({ ...current, is_default: event.target.checked }))} />
+                    Set as default address
                   </label>
-                ))}
-                <label className="flex items-center gap-2 md:col-span-2 text-sm">
-                  <input type="checkbox" checked={address.is_default} onChange={(event) => setAddress((current) => ({ ...current, is_default: event.target.checked }))} />
-                  Set as default address
-                </label>
-              </div>
-              <button type="button" onClick={saveAddress} disabled={saving} className="mt-5 rounded-xl bg-[#F26921] px-6 py-3 font-bold text-white">
-                {saving ? "Saving address..." : "Save Address"}
-              </button>
+                </fieldset>
+                <button type="submit" disabled={saving} className="flow-button mt-4 w-full">
+                  {saving ? "Saving address…" : "Save Address"}
+                </button>
+                {addressMessage && <p role="status" className="mt-2 text-sm font-semibold">{addressMessage}</p>}
+              </form>
             </section>
           </div>
         </div>

@@ -5,7 +5,7 @@ export default function ProductPage() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen bg-slate-100 p-8">Loading product...</main>
+        <main className="product-page"><div className="product-container" role="status">Loading product…</div></main>
       }
     >
       <ProductDetails />

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Script from "next/script";
+import { ShippingTimeline } from "@/components/customer-flow";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -62,6 +63,9 @@ type CheckoutItem = {
   price: number;
   quantity: number;
 };
+
+const checkoutCurrency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
+const formatPrice = (value: number) => checkoutCurrency.format(value);
 
 export function CheckoutDetails() {
   const router = useRouter();
@@ -346,12 +350,10 @@ export function CheckoutDetails() {
     }
   }
 
-  if (loading) {
-    return <main className="min-h-screen bg-[#fcfaf7] p-8">Loading checkout...</main>;
-  }
+  if (loading) return <p className="flow-card" role="status">Loading checkout…</p>;
 
   return (
-    <main className="min-h-screen bg-[#fcfaf7]">
+    <>
       <Script
         src="https://checkout.razorpay.com/v1/checkout.js"
         strategy="afterInteractive"
@@ -359,152 +361,81 @@ export function CheckoutDetails() {
           setPaymentMessage("Unable to load secure checkout. Please refresh and try again.");
         }}
       />
-      <div className="mx-auto max-w-6xl px-4 py-6">
-        <h1 className="mb-4 text-2xl font-bold tracking-tight">Checkout</h1>
-        <section className="mb-4 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
-          <h2 className="border-b border-slate-200 p-5 text-lg font-bold">Order Summary</h2>
-          {items.length === 0 ? (
-            <p className="p-5 text-sm text-slate-500">No items found.</p>
-          ) : (
-            items.map((item) => (
-              <article
-                key={item.variantId}
-                className="grid gap-4 border-b border-slate-200 p-5 sm:grid-cols-[140px_1fr_auto]"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.imageUrl} alt={item.productName} className="h-28 w-full rounded-xl bg-[#fdf1e9] p-2 object-contain" />
-                <div>
-                  <h3 className="font-bold">{item.brandName} {item.productName}</h3>
-                  <p className="mt-2 text-sm text-slate-500">
-                    {item.ramGb} GB RAM · {item.storageGb} GB
-                  </p>
-                  <div className="mt-3 flex items-center gap-3">
-                    <span className="text-sm font-bold">Quantity</span>
-                    <button
-                      type="button"
-                      onClick={() => updateQuantity(item.variantId, -1)}
-                      className="size-10 rounded-full border border-stone-300 hover:bg-orange-50"
-                      aria-label="Decrease quantity"
-                    >
-                      −
-                    </button>
-                    <span className="min-w-8 text-center font-bold">{item.quantity}</span>
-                    <button
-                      type="button"
-                      onClick={() => updateQuantity(item.variantId, 1)}
-                      className="size-10 rounded-full border border-stone-300 hover:bg-orange-50"
-                      aria-label="Increase quantity"
-                    >
-                      +
-                    </button>
-                  </div>
-                  <p className="mt-2 text-sm text-green-700">Expected delivery in 2–5 days</p>
-                </div>
-                <p className="text-xl font-black">
-                  ₹{(item.price * item.quantity).toLocaleString("en-IN")}
-                </p>
-              </article>
-            ))
-          )}
-        </section>
-
-        {!selectedAddress && (
-          <section className="mb-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
-            <h2 className="text-lg font-bold">Delivery address</h2>
-            <p className="mt-2 text-sm text-slate-500">No saved address found.</p>
-            <Link href="/profile" className="mt-4 inline-block rounded-xl bg-[#F26921] px-5 py-3 font-bold text-white">
-              Add Address
-            </Link>
-          </section>
-        )}
-
-        {selectedAddress && (
-          <section className="mb-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
-            <div className="flex items-start justify-between">
-              <div>
-                <h2 className="text-lg font-bold">Delivery address</h2>
+      <div className="flow-checkout-grid">
+        <div className="flow-stack">
+          <section className="flow-card">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="checkout-address-title">Delivery address</h2>
+              <Link href="/profile#shipping-address" className="text-sm font-bold text-orange-900 underline underline-offset-4">
+                {selectedAddress ? "Manage addresses" : "Add address"}
+              </Link>
+            </div>
+            {selectedAddress ? (
+              <div role="radiogroup" aria-labelledby="checkout-address-title" className="mt-3 grid gap-2">
                 {addresses.map((address) => (
-                  <label
-                    key={address.address_id}
-                    className={`mt-3 flex cursor-pointer gap-3 rounded border p-4 ${
-                      address.address_id === selectedAddressId
-                        ? "border-orange-500"
-                        : "border-slate-200"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="address"
-                      checked={address.address_id === selectedAddressId}
-                      onChange={() => setSelectedAddressId(address.address_id)}
-                    />
-                    <div className="text-sm">
+                  <label key={address.address_id}
+                    className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm ${address.address_id === selectedAddressId ? "border-orange-600 bg-orange-50" : "border-stone-200"}`}>
+                    <input type="radio" name="address" checked={address.address_id === selectedAddressId}
+                      onChange={() => setSelectedAddressId(address.address_id)} className="mt-1 accent-orange-700" />
+                    <div className="min-w-0">
                       <strong>{address.recipient_name}</strong>
-                      {address.is_default && (
-                        <span className="ml-2 rounded bg-[#fcfaf7] px-2 py-1 text-xs">DEFAULT</span>
-                      )}
-                      <p className="mt-2">
-                        {address.address_line1}
-                        {address.address_line2 ? `, ${address.address_line2}` : ""}
-                      </p>
-                      <p>
-                        {address.landmark ? `${address.landmark}, ` : ""}
-                        {address.city}, {address.state} - {address.postal_code}
-                      </p>
-                      <p className="mt-1">{address.phone}</p>
+                      {address.is_default && <span className="ml-2 text-xs text-stone-600">Default</span>}
+                      <p className="mt-1">{[address.address_line1, address.address_line2, address.landmark].filter(Boolean).join(", ")}</p>
+                      <p>{address.city}, {address.state} · {address.postal_code}</p>
+                      <p>{address.phone}</p>
                     </div>
                   </label>
                 ))}
               </div>
-              <Link href="/profile" className="text-sm font-bold text-orange-800">
-                Manage
-              </Link>
-            </div>
+            ) : <p className="mt-2 text-sm text-stone-600">No saved address found.</p>}
+            <p className="mt-3 text-sm text-stone-600">An estimated delivery date is currently unavailable.</p>
           </section>
-        )}
 
-        <section className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
-          <h2 className="text-lg font-bold">Payment Method</h2>
-          <p className="mt-2 text-sm text-slate-600">
-            Pay securely with UPI, cards, netbanking or wallets
-          </p>
-          {loadMessage && (
-            <p role="alert" className="mt-3 text-sm font-medium text-red-700">
-              {loadMessage}
-            </p>
-          )}
-          {paymentMessage && (
-            <p role="alert" className="mt-3 text-sm font-medium text-red-700">
-              {paymentMessage}
-            </p>
-          )}
+          <ShippingTimeline preview />
 
-          <div className="mt-5 flex flex-col gap-4 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm text-slate-500">Total Amount</p>
-              <p className="text-2xl font-black">₹{subtotal.toLocaleString("en-IN")}</p>
-            </div>
-            <button
-              type="button"
-              disabled={!selectedAddress || items.length === 0 || paying}
-              onClick={handlePay}
-              className="rounded-xl bg-[#F26921] px-8 py-4 font-bold text-white hover:bg-[#DE5E1C] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {paying ? "Processing..." : "Pay Now"}
-            </button>
-          </div>
-          {!paying && !selectedAddress && (
-            <p className="mt-3 text-right text-xs text-slate-500">
-              Add a delivery address to continue.
-            </p>
-          )}
-          {!paying && selectedAddress && items.length === 0 && (
-            <p className="mt-3 text-right text-xs text-slate-500">
-              Your cart is empty. Add an item before continuing.
-            </p>
-          )}
+          <section className="flow-card">
+            <h2>Order summary</h2>
+            {items.length === 0 ? <p className="mt-2 text-sm text-stone-600">No items found.</p> : items.map((item) => (
+              <article key={item.variantId} className="flow-order-item">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={item.imageUrl} alt="" />
+                <div className="min-w-0">
+                  <h3 className="font-bold">{item.productName}</h3>
+                  <p className="mt-1 text-sm text-stone-600">{item.ramGb} GB RAM · {item.storageGb} GB</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-semibold">Quantity</span>
+                    <button type="button" onClick={() => updateQuantity(item.variantId, -1)}
+                      className="size-11 rounded-full border border-stone-300 hover:bg-orange-50" aria-label="Decrease quantity">−</button>
+                    <span className="min-w-5 text-center font-bold">{item.quantity}</span>
+                    <button type="button" onClick={() => updateQuantity(item.variantId, 1)}
+                      className="size-11 rounded-full border border-stone-300 hover:bg-orange-50" aria-label="Increase quantity">+</button>
+                  </div>
+                </div>
+                <p className="flow-order-price">{formatPrice(item.price * item.quantity)}</p>
+              </article>
+            ))}
+          </section>
+        </div>
+
+        <section className="flow-card">
+          <h2>Payment Details</h2>
+          <p className="mt-2 text-sm text-stone-600">Choose from the available payment methods in Razorpay.</p>
+          <dl className="mt-4 grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-2 text-sm">
+            <dt>Items subtotal</dt><dd className="text-right tabular-nums">{formatPrice(subtotal)}</dd>
+            <dt className="border-t border-stone-200 pt-3 font-bold">Estimated payable</dt>
+            <dd className="border-t border-stone-200 pt-3 text-right text-xl font-bold tabular-nums">{formatPrice(subtotal)}</dd>
+          </dl>
+          <p className="mt-2 text-xs text-stone-600">The server confirms the final payable amount before payment.</p>
+          {loadMessage && <p role="alert" className="mt-3 text-sm font-medium text-red-700">{loadMessage}</p>}
+          {paymentMessage && <p role="alert" className="mt-3 text-sm font-medium text-red-700">{paymentMessage}</p>}
+          <button type="button" disabled={!selectedAddress || items.length === 0 || paying}
+            onClick={handlePay} className="flow-button mt-4 w-full">
+            {paying ? "Processing…" : "Proceed to Payment"}
+          </button>
+          {!paying && !selectedAddress && <p className="mt-2 text-xs text-stone-600">Add a delivery address to continue.</p>}
+          {!paying && selectedAddress && items.length === 0 && <p className="mt-2 text-xs text-stone-600">Add an item to continue.</p>}
         </section>
       </div>
-    </main>
+    </>
   );
 }

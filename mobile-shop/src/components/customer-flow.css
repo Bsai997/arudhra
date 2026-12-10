@@ -1,0 +1,86 @@
+.flow-header { background: #d84a0f; color: white; }
+.flow-header-inner { max-width: 75rem; margin-inline: auto; min-height: 52px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; padding: 4px 12px; }
+.flow-header p { text-align: center; font-weight: 750; }
+.flow-back { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
+.flow-back:hover { background: #ffffff26; }
+.flow-back:focus-visible { outline: 2px solid white; outline-offset: -3px; }
+.flow-auth, .flow-purchase { background: #fff8f2; color: #25170f; }
+.flow-auth-grid { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 75rem; margin-inline: auto; isolation: isolate; background: #f36a25; }
+.flow-promotion { position: relative; min-width: 0; color: white; overflow: hidden; background: linear-gradient(160deg,#db4b12,#f36a25 65%,#ff932f); }
+.flow-promotion .flow-header { background: transparent; }
+.flow-artwork { position: relative; display: grid; justify-items: center; align-content: center; isolation: isolate; padding: 0 16px 32px; text-align: center; }
+.flow-artwork > img { width: clamp(145px, 47vw, 225px); height: clamp(145px, 47vw, 225px); object-fit: contain; }
+.flow-star { position: absolute; z-index: -1; width: min(320px, 95%); aspect-ratio: 1; top: -12%; background: #ffd634; opacity: .94; }
+.flow-wordmark { display: flex; align-items: center; gap: 7px; margin-top: 5px; text-shadow: 0 1px 3px #662c11; font-weight: 800; }
+.flow-registration-promotion { background: var(--brand-orange); }
+.flow-registration-brand { padding-block: 4px 32px; gap: 10px; }
+.flow-registration-art {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(6px, 1.8vw, 16px);
+  width: min(100%, 36rem);
+}
+.flow-registration-art img { display: block; width: 100%; height: auto; object-fit: contain; }
+@media (min-width: 960px) {
+  .flow-artwork.flow-registration-brand { padding-inline: clamp(24px, 3vw, 48px); gap: 22px; }
+}
+.flow-auth-panel { min-width: 0; z-index: 1; margin-top: -18px; display: grid; place-items: center; padding: clamp(18px, 5vw, 44px); border-radius: 22px 22px 0 0; background: white; }
+.flow-form-inner { width: min(100%, 27rem); min-width: 0; }
+.flow-registration-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.flow-form-inner h1 { text-align: center; font-size: clamp(1.65rem, 4vw, 2.15rem); font-weight: 800; line-height: 1.15; }
+.flow-form-inner .auth-field, .flow-form-inner input[type="tel"] { min-height: 44px; font-size: 1rem; }
+.flow-button { display: inline-flex; justify-content: center; align-items: center; min-height: 46px; border-radius: 12px; padding: 10px 16px; text-align: center; background: #b83c08; color: white; font-weight: 750; }
+.flow-button:not(:disabled):hover { background: #963007; }
+.flow-button:not(:disabled):active { filter: brightness(.9); }
+.flow-button:disabled { opacity: .54; cursor: not-allowed; }
+.flow-button-secondary { background: white; color: #963007; border: 1px solid #e3ad94; }
+.flow-button-secondary:not(:disabled):hover { background: #fff2e9; }
+.flow-form-inner :focus-visible, .flow-card :focus-visible { outline: 2px solid #b83c08; outline-offset: 3px; }
+body:has(.flow-purchase) .storefront-page-content > :is(.storefront-header,.storefront-spacer) { display: none; }
+.flow-purchase { width: 100%; }
+.flow-purchase-content { max-width: 75rem; margin-inline: auto; padding: 18px clamp(12px, 3vw, 32px) 30px; }
+.flow-purchase h1 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 850; line-height: 1.15; }
+.flow-checkout-grid, .flow-stack { display: grid; min-width: 0; align-items: start; gap: 12px; }
+.flow-card { min-width: 0; overflow-wrap: anywhere; border: 1px solid #eddfd5; border-radius: 16px; background: white; padding: clamp(13px, 2.5vw, 22px); box-shadow: 0 2px 10px #48240d08; }
+.flow-card h2 { font-size: 1.08rem; font-weight: 800; }
+.flow-order-item { display: grid; grid-template-columns: minmax(0, 76px) minmax(0, 1fr); gap: 10px; padding-block: 12px; border-bottom: 1px solid #efe5de; }
+.flow-order-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.flow-order-item img { width: 100%; height: 78px; object-fit: contain; background: #fff2e9; padding: 5px; border-radius: 9px; }
+.flow-order-price { grid-column: 2; font-weight: 800; }
+.flow-timeline { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 12px; }
+.flow-timeline li { position: relative; display: grid; justify-items: center; align-content: start; gap: 5px; padding: 0 3px; text-align: center; font-size: .73rem; line-height: 1.25; color: #57534e; }
+.flow-timeline li + li::before { content: ""; height: 2px; width: 100%; position: absolute; top: 13px; right: 50%; z-index: -1; background: #ded8d3; }
+.flow-timeline li[data-complete="true"] + li::before { background: #278044; }
+.flow-step { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #ede9e6; font-weight: 800; }
+.flow-timeline li[data-complete="true"] .flow-step { background: #24723e; color: white; }
+.flow-timeline li[aria-current="step"] .flow-step { background: #b83c08; color: white; }
+.flow-success { max-width: 46rem; }
+.flow-success-card { text-align: center; background: #fff0e4; padding-block: clamp(24px, 6vw, 50px); }
+.flow-success-card[data-paid="true"] h1 { color: #225634; }
+.flow-address-form { scroll-margin-top: 174px; }
+.flow-address-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.flow-address-fields .auth-field { font-size: 1rem; }
+.flow-address-wide { grid-column: 1 / -1; }
+@media (min-width: 768px) {
+  .flow-registration-form { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .flow-registration-form > :nth-child(n + 3) { grid-column: 1 / -1; }
+  .flow-order-item { grid-template-columns: 90px minmax(0, 1fr) auto; }
+  .flow-order-price { grid-column: 3; }
+}
+@media (min-width: 960px) {
+  .flow-auth { padding: 26px; }
+  .flow-auth-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-radius: 26px; overflow: hidden; box-shadow: 0 8px 36px #69310d14; }
+  .flow-promotion { display: flex; flex-direction: column; }
+  .flow-artwork { flex: 1; min-height: 460px; padding-block: 20px; }
+  .flow-artwork > img { width: min(76%, 355px); height: auto; aspect-ratio: 1; }
+  .flow-star { top: 3%; width: min(88%, 470px); }
+  .flow-auth-panel { margin: 0; border-radius: 0; }
+  .flow-header-inner { min-height: 60px; }
+  .flow-checkout-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flow-artwork > img, .flow-auth-panel, .flow-success-card { animation: flow-arrive 260ms ease-out both; }
+  .flow-button, .flow-back { transition: background-color 160ms, filter 160ms; }
+}
+@keyframes flow-arrive { from { opacity: .65; transform: translateY(5px); } }

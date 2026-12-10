@@ -1,68 +1,30 @@
 .storefront-hero-carousel { position: relative; isolation: isolate; }
 
-.storefront-hero-carousel .hero-arrow {
+.storefront-hero-carousel:focus-visible,
+.storefront-hero-carousel:has(.hero-playback:focus-visible) {
+  outline: 2px solid #8c2c08;
+  outline-offset: 4px;
+}
+
+.storefront-hero-carousel .hero-viewport {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2.7% / 8%;
+  touch-action: pan-y;
+}
+
+.storefront-hero-carousel .hero-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The active image sets the height. The departing slide only overlays it. */
+.storefront-hero-carousel [data-slide-motion="leave"] {
   position: absolute;
-  top: 50%;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: white;
-  transform: translateY(-50%);
+  inset: 0;
+  visibility: hidden;
 }
-
-.storefront-hero-carousel .hero-arrow::before {
-  position: absolute;
-  inset: 6px;
-  border-radius: inherit;
-  background: rgb(0 0 0 / 35%);
-  content: "";
-}
-
-.storefront-hero-carousel .hero-arrow:hover::before { background: rgb(0 0 0 / 78%); }
-.storefront-hero-carousel .hero-arrow svg { position: relative; width: 18px; height: 18px; }
-.storefront-hero-carousel .hero-arrow-prev { left: clamp(0px, 1vw, 12px); }
-.storefront-hero-carousel .hero-arrow-next { right: clamp(0px, 1vw, 12px); }
-
-.storefront-hero-carousel .hero-pagination {
-  position: absolute;
-  left: 50%;
-  bottom: clamp(2px, .8vw, 10px);
-  display: flex;
-  align-items: center;
-  padding-inline: 5px;
-  border-radius: 999px;
-  background: rgb(0 0 0 / 30%);
-  transform: translateX(-50%);
-}
-
-
-
-.storefront-hero-carousel .hero-pause {
-  position: absolute;
-  top: 8px;
-  left: 50%;
-  z-index: 1;
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: #201109;
-  color: white;
-  font-size: .875rem;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateX(-50%);
-}
-
-.storefront-hero-carousel .hero-pause:focus-visible { opacity: 1; pointer-events: auto; }
-
-.storefront-hero-carousel :is(.hero-arrow, .hero-dot, .hero-pause):focus-visible {
-  outline: 2px solid white;
-  outline-offset: -2px;
-  box-shadow: 0 0 0 2px #201109;
-}
-
-.storefront-hero-carousel [data-slide-motion="leave"] { visibility: hidden; }
 
 @media (prefers-reduced-motion: no-preference) {
   .storefront-hero-carousel [data-slide-motion] {
@@ -76,8 +38,6 @@
   .storefront-hero-carousel [data-slide-motion="enter"] { animation-name: hero-enter; }
   .storefront-hero-carousel [data-slide-motion="leave"] { animation-name: hero-leave; }
 
-  .storefront-hero-carousel .hero-arrow::before { transition: background-color 180ms ease; }
-  .storefront-hero-carousel .hero-dot span { transition: width 300ms ease, opacity 250ms ease, background-color 250ms ease; }
 }
 
 @keyframes hero-enter {
@@ -89,4 +49,3 @@
   from { transform: translateX(0); visibility: visible; }
   to { transform: translateX(calc(-1 * var(--slide-offset))); visibility: hidden; }
 }
-

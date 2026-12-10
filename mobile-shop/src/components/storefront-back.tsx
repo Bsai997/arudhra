@@ -8,17 +8,17 @@ type HistoryNavigation = {
   entries(): { index: number; url?: string }[];
 };
 
-export function StorefrontBack() {
+export function StorefrontBack({ fallbackHref, className = "storefront-back" }: { fallbackHref?: string; className?: string } = {}) {
   const pathname = usePathname();
   const router = useRouter();
   if (pathname === "/") return null;
 
   const confirmation = pathname.startsWith("/order-success/");
   const checkout = pathname === "/checkout";
-  const fallback = confirmation ? "/my-orders" : checkout ? "/cart" : "/#brand-mobiles";
+  const fallback = fallbackHref ?? (confirmation ? "/my-orders" : checkout ? "/cart" : pathname === "/search" ? "/" : "/#brand-mobiles");
 
   return (
-    <Link href={fallback} replace className="storefront-back" aria-label="Back" title="Back"
+    <Link href={fallback} replace className={className} aria-label="Back" title="Back"
       onClick={(event) => {
         if (confirmation || checkout || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const navigation = (window as Window & { navigation?: HistoryNavigation }).navigation;
@@ -27,7 +27,7 @@ export function StorefrontBack() {
         const previous = navigation?.entries().find((entry) => entry.index === index - 1);
         if (!previous?.url) return;
         const url = new URL(previous.url);
-        if (url.origin !== window.location.origin || !/^\/(?:$|(?:cart|my-orders|profile)\/?$|product\/[^/]+\/?$)/.test(url.pathname)) return;
+        if (url.origin !== window.location.origin || !/^\/(?:$|(?:cart|my-orders|profile|search)\/?$|product\/[^/]+\/?$)/.test(url.pathname)) return;
         event.preventDefault();
         router.back();
       }}>

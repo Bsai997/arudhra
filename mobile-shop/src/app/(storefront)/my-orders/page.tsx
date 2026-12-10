@@ -152,7 +152,7 @@ export default function MyOrdersPage() {
       const supabase = createClient();
       const { data: auth, error: authError } = await supabase.auth.getUser();
       if (!active) return;
-      if (authError) {
+      if (authError && authError.name !== "AuthSessionMissingError") {
         console.error("Unable to identify user for orders:", authError);
         setErrorMessage("Unable to check your sign-in status. Please refresh and try again.");
         setLoading(false);

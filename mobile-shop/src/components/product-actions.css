@@ -1,0 +1,6 @@
+.add-to-cart { min-height: 44px; padding: 8px 12px; border-radius: 10px; background: var(--brand-orange); color: #fff; font-size: .875rem; font-weight: 750; text-align: center; }
+.add-to-cart:not(:disabled):hover { background: #db4e0e; }
+.add-to-cart:not(:disabled):active { background: #b83c08; }
+.add-to-cart:focus-visible { outline: 2px solid #8c2c08; outline-offset: 2px; }
+.add-to-cart:disabled { opacity: .5; cursor: not-allowed; }
+@media (prefers-reduced-motion: no-preference) { .add-to-cart { transition: background-color 160ms ease; } }
