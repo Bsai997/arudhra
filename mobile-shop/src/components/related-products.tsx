@@ -96,32 +96,36 @@ export function RelatedProducts({ currentProductId, brandId, reference }: Relate
             const savings = Math.max(0, (mrp ?? variant.price) - variant.price);
             const href = "/product/" + product.slug;
             return (
-              <article key={product.product_id} className="similar-card">
-                <Link href={href} className="similar-photo" aria-label={product.product_name}>
+              <article key={product.product_id} className="similar-card product-card">
+                <Link href={href} className="product-card-image h-28 sm:h-32" aria-label={product.product_name}>
                   {imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={imageUrl} alt="" loading="lazy" />
                   ) : <span className="text-xs text-stone-600">Image unavailable</span>}
                 </Link>
-                <p className="mt-2 text-xs text-stone-600">{brand.brand_name}</p>
-                <h3 className="line-clamp-2 text-sm font-bold"><Link href={href} className="hover:underline">{product.product_name}</Link></h3>
-                <p className="mt-1 text-xs text-stone-600">{variant.ram_gb} GB RAM · {variant.storage_gb} GB</p>
-                <div className="mt-auto pt-2">
-                  <p className="text-base font-bold tabular-nums">{currency.format(variant.price)}</p>
-                  {mrp != null && <p className="text-xs text-stone-600">MRP <span className={savings ? "line-through" : undefined}>{currency.format(mrp)}</span></p>}
-                  {savings > 0 && <p className="text-xs font-semibold text-green-800">Save {currency.format(savings)}</p>}
+                <div className="product-card-info">
+                  <p className="product-card-spec text-xs">{brand.brand_name}</p>
+                  <h3 className="line-clamp-2 text-sm font-bold"><Link href={href} className="hover:underline">{product.product_name}</Link></h3>
+                  <p className="product-card-spec mt-1 text-xs">{variant.ram_gb} GB RAM · {variant.storage_gb} GB</p>
+                  <div className="mt-auto pt-2">
+                    <div className="product-card-mrp-slot text-xs">{mrp != null && <p className="product-card-mrp">MRP <span className={savings ? "line-through" : undefined}>{currency.format(mrp)}</span></p>}</div>
+                    <p className="product-card-label">Arudra&apos;s price</p>
+                    <p className="product-card-price text-base font-bold tabular-nums">{currency.format(variant.price)}</p>
+                    <div className="product-card-savings-slot text-xs">{savings > 0 && <p className="product-card-positive font-semibold">Save {currency.format(savings)}</p>}</div>
+                  </div>
+                  <AddToCartButton item={{
+                    variantId: variant.variant_id,
+                    productId: product.product_id,
+                    productName: product.product_name,
+                    brandName: brand.brand_name,
+                    imageUrl,
+                    ramGb: variant.ram_gb,
+                    storageGb: variant.storage_gb,
+                    price: variant.price,
+                    mrpPrice: mrp ?? variant.price,
+                  }} className="mt-2 w-full" />
+                  <p className="product-card-positive mt-2 text-xs">In stock</p>
                 </div>
-                <AddToCartButton item={{
-                  variantId: variant.variant_id,
-                  productId: product.product_id,
-                  productName: product.product_name,
-                  brandName: brand.brand_name,
-                  imageUrl,
-                  ramGb: variant.ram_gb,
-                  storageGb: variant.storage_gb,
-                  price: variant.price,
-                  mrpPrice: mrp ?? variant.price,
-                }} className="mt-2 w-full" />
               </article>
             );
           })}

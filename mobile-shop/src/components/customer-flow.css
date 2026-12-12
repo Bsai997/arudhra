@@ -59,6 +59,8 @@ body:has(.flow-purchase) .storefront-page-content > :is(.storefront-header,.stor
 .flow-success-card { text-align: center; background: #fff0e4; padding-block: clamp(24px, 6vw, 50px); }
 .flow-success-card[data-paid="true"] h1 { color: #225634; }
 .flow-address-form { scroll-margin-top: 174px; }
+.flow-address-checkout-header { position: sticky; top: 0; z-index: 10; }
+.flow-address-checkout-header ~ div .flow-address-form { scroll-margin-top: 72px; }
 .flow-address-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
 .flow-address-fields .auth-field { font-size: 1rem; }
 .flow-address-wide { grid-column: 1 / -1; }

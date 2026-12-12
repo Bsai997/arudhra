@@ -249,6 +249,14 @@ export function CheckoutDetails() {
     (address) => address.address_id === selectedAddressId,
   );
 
+  const returnParams = new URLSearchParams(searchParams.toString());
+  if (returnParams.has("variant") && items.length === 1) {
+    returnParams.set("quantity", String(items[0].quantity));
+  }
+  const returnQuery = returnParams.toString();
+  const returnTo = returnQuery ? "/checkout?" + returnQuery : "/checkout";
+  const addressHref = "/profile?" + new URLSearchParams({ returnTo }).toString() + "#shipping-address";
+
   function updateQuantity(variantId: number, change: number) {
     setItems((current) =>
       current
@@ -366,7 +374,7 @@ export function CheckoutDetails() {
           <section className="flow-card">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="checkout-address-title">Delivery address</h2>
-              <Link href="/profile#shipping-address" className="text-sm font-bold text-orange-900 underline underline-offset-4">
+              <Link href={addressHref} className="text-sm font-bold text-orange-900 underline underline-offset-4">
                 {selectedAddress ? "Manage addresses" : "Add address"}
               </Link>
             </div>

@@ -76,31 +76,24 @@ a {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
+  html:has(#home) { scroll-behavior: smooth; }
 
   .storefront-navigation a { transition: color 200ms ease, background-color 200ms ease, transform 200ms ease; }
   .storefront-navigation a:active { transform: scale(.96); }
 
-  #home :is(#deals, #top-discounts, #brand-mobiles):target { animation: section-focus 900ms ease-out; }
-
-  [data-reveal="entered"] {
-    animation: home-reveal 900ms cubic-bezier(.22, 1, .36, 1) var(--reveal-delay, 0ms) backwards;
+  body:has(#home) [data-reveal="entered"]:not(:focus-within) {
+    animation: home-reveal 620ms cubic-bezier(.22, 1, .36, 1) var(--reveal-delay, 0ms) backwards;
   }
 
-  [data-reveal-delay="section"] { --reveal-delay: 100ms; }
+  [data-reveal-delay="section"] { --reveal-delay: 70ms; }
 
-  [data-reveal-stagger="product"]:nth-child(3n + 2) { --reveal-delay: 100ms; }
-  [data-reveal-stagger="product"]:nth-child(3n + 3) { --reveal-delay: 200ms; }
-  [data-reveal-stagger="brand"]:nth-child(3n + 2) { --reveal-delay: 150ms; }
-  [data-reveal-stagger="brand"]:nth-child(3n + 3) { --reveal-delay: 300ms; }
-}
-
-@keyframes section-focus {
-  from { opacity: .55; translate: 0 10px; }
-  to { opacity: 1; translate: 0 0; }
+  [data-reveal-stagger="product"]:nth-child(3n + 2) { --reveal-delay: 70ms; }
+  [data-reveal-stagger="product"]:nth-child(3n + 3) { --reveal-delay: 140ms; }
+  [data-reveal-stagger="brand"]:nth-child(3n + 2) { --reveal-delay: 70ms; }
+  [data-reveal-stagger="brand"]:nth-child(3n + 3) { --reveal-delay: 140ms; }
 }
 
 @keyframes home-reveal {
-  from { opacity: 0; translate: 0 24px; }
+  from { opacity: 0; translate: 0 18px; }
   to { opacity: 1; translate: 0 0; }
 }

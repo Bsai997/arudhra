@@ -7,7 +7,7 @@ export function HomeReveals({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const root = main.current;
-    if (!root || !("IntersectionObserver" in window)) return;
+    if (!root || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const seen = new WeakSet<Element>();
     const threshold = 0.15;
@@ -30,12 +30,15 @@ export function HomeReveals({ children }: { children: ReactNode }) {
     }
 
     observeNewTargets();
+    const footer = document.querySelector('.storefront-footer-inner[data-reveal="pending"]');
+    if (footer) intersection.observe(footer);
     // Catalog cards and brand logos can arrive after the initial render.
     const mutations = new MutationObserver(observeNewTargets);
     mutations.observe(root, { childList: true, subtree: true });
     return () => {
       mutations.disconnect();
       intersection.disconnect();
+      footer?.setAttribute("data-reveal", "pending");
     };
   }, []);
 

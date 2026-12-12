@@ -1,10 +1,6 @@
 .search-result-grid { display:grid; gap:12px; grid-template-columns:minmax(0,1fr); }
-.search-result-card { display:grid; grid-template-columns:minmax(0,34%) minmax(0,1fr); gap:12px; min-width:0; padding:10px; border:1px solid #eee6df; border-radius:16px; background:white; }
-.search-result-card:hover { box-shadow:0 4px 14px #38170712; }
-.search-result-image { display:grid; place-items:center; align-self:start; aspect-ratio: 4 / 5; border-radius:12px; background:#fdf1e9; overflow:hidden; }
-.search-result-image img {width:100%;height:100%;object-fit:contain;}
 @media (min-width:1024px) { .search-result-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media (prefers-reduced-motion:no-preference) { .search-result-card { animation:search-enter 420ms ease-out both; transition:box-shadow 180ms ease; } }
+@media (prefers-reduced-motion:no-preference) { .search-result-card { animation:search-enter 420ms ease-out backwards; } }
 @keyframes search-enter { from {opacity:0; transform:translateY(9px);} to {opacity:1; transform:translateY(0);} }
 @media (max-width:767px) {
   body:has(.storefront-search-page) .storefront-header .storefront-toolbar { height:60px; grid-template:1fr / auto minmax(0,1fr) auto; grid-template-areas:"identity search cart"; }

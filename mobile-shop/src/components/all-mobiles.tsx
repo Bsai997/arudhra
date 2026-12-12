@@ -61,36 +61,37 @@ function ProductCard({ product, variant, featured = false }: {
 
   return (
     <article data-reveal="pending" data-reveal-delay={featured ? "section" : undefined} data-reveal-stagger={featured ? undefined : "product"} className={featured
-      ? "flex min-w-0 flex-1 flex-row-reverse items-center gap-2 p-2.5 sm:gap-4 sm:p-4"
-      : "catalog-card group flex min-w-0 shrink-0 snap-start flex-col rounded-2xl border border-neutral-200 bg-white p-2 shadow-sm transition-shadow hover:shadow-md focus-within:border-orange-300"}>
+      ? "group flex min-w-0 flex-1 flex-row-reverse items-center gap-2 p-2.5 sm:gap-4 sm:p-4"
+      : "catalog-card product-card shrink-0 snap-start"}>
       <Link href={href} aria-label={product.product_name} className={featured
-        ? "block h-28 w-[42%] shrink-0 sm:h-40 lg:h-48"
-        : "block h-28 overflow-hidden rounded-xl bg-[#FDF1E9] p-2 sm:h-32"}>
+        ? "block h-28 w-[42%] shrink-0 overflow-hidden sm:h-40 lg:h-48"
+        : "product-card-image h-28 sm:h-32"}>
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={imageUrl} alt="" className="h-full w-full object-contain motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" loading={featured ? "eager" : "lazy"} />
+          <img src={imageUrl} alt="" className={featured ? "h-full w-full object-contain motion-safe:transition-transform motion-safe:duration-250 motion-safe:group-hover:scale-[1.03]" : undefined} loading={featured ? "eager" : "lazy"} />
         ) : (
-          <span aria-hidden="true" className="flex h-full w-full items-center justify-center rounded-xl bg-orange-50 text-xs font-medium text-orange-800">Image not added</span>
+          <span aria-hidden="true" className={featured ? "flex h-full w-full items-center justify-center rounded-xl bg-orange-50 text-xs font-medium text-orange-800" : "text-xs font-medium text-orange-800"}>Image not added</span>
         )}
       </Link>
-      <div className={featured ? "min-w-0 flex-1" : "flex grow flex-col pt-2"}>
+      <div className={featured ? "min-w-0 flex-1" : "product-card-info"}>
         <h3 className="line-clamp-2 text-sm font-semibold leading-tight sm:text-base">
           <Link href={href} className="hover:underline">{product.product_name}</Link>
         </h3>
-        {variant && <p className="mt-1 text-xs text-neutral-600">
+        {variant && <p className="product-card-spec mt-1 text-xs text-neutral-600">
           {featured && variant.color && `${variant.color} · `}{variant.ram_gb} GB RAM · {variant.storage_gb} GB
         </p>}
         <div className="mt-auto pt-1">
-          {variant && mrp != null && mrp > variant.price && <p className="text-xs text-neutral-600 line-through">{currency.format(mrp)}</p>}
-          {variant && (featured || (mrp != null && mrp > variant.price)) && (
+          <div className={featured ? undefined : "product-card-mrp-slot"}>{variant && mrp != null && mrp > variant.price && <p className="product-card-mrp text-xs text-neutral-600 line-through">{currency.format(mrp)}</p>}</div>
+          {variant && (
             <span className="my-0.5 inline-flex h-[21px] w-[94px] items-center justify-center whitespace-nowrap rounded-[10px] border border-[#F26921] bg-white text-xs font-semibold text-[#F26921]">
               Arudra&apos;s price
             </span>)}
-          <p className="text-lg font-bold leading-tight tracking-tight tabular-nums text-[black] sm:text-2xl">{variant ? currency.format(variant.price) : "Unavailable"}</p>
-          {variant && mrp != null && mrp > variant.price && (
-            <p className="text-xs font-semibold text-green-800">Save {currency.format(mrp - variant.price)}</p>
-          )}
-          {variant && inStock && <AddToCartButton
+          <p className="text-lg font-bold leading-tight tracking-tight tabular-nums product-card-price text-black sm:text-2xl">{variant ? currency.format(variant.price) : "Unavailable"}</p>
+          <div className={featured ? undefined : "product-card-savings-slot"}>{variant && mrp != null && mrp > variant.price && (
+            <p className="product-card-positive text-xs font-semibold text-green-800">Save {currency.format(mrp - variant.price)}</p>
+          )}</div>
+          {variant && (!featured || inStock) && <AddToCartButton
+            disabled={!inStock}
             item={{
               variantId: variant.variant_id,
               productId: product.product_id,
@@ -104,7 +105,7 @@ function ProductCard({ product, variant, featured = false }: {
             }}
             className={featured ? "mt-1.5 w-fit" : "mt-1.5 w-full"}
           />}
-          {variant && <p className={inStock ? "mt-2 text-xs text-green-800" : "mt-2 text-sm text-neutral-600"}>{inStock ? "In stock" : "Out of stock"}</p>}
+          {variant && <p className={inStock ? "mt-2 product-card-positive text-xs text-green-800" : "mt-2 text-xs text-neutral-600"}>{inStock ? "In stock" : "Out of stock"}</p>}
         </div>
       </div>
     </article>
@@ -183,10 +184,12 @@ export function AllMobiles({ brands, loading, selectedBrand }: {
 
       <section id="top-discounts" className="mt-6 min-w-0">
         <h2 data-reveal="pending" className="mb-3 text-xl font-bold tracking-tight">Top Discounts</h2>
-        <div className="grid min-w-0 grid-cols-[minmax(70px,18%)_minmax(0,1fr)] gap-3">
-          <Image data-reveal="pending" data-reveal-delay="section" src="/promotions/top-discounts.png" alt="Arudra’s Top Discounts" width={560} height={960} sizes="18vw" className="h-auto w-full max-w-40 self-start rounded-xl" />
+        <div className="discounts-layout">
+          <div className="discounts-poster" data-reveal="pending">
+            <Image src="/promotions/top-discounts.png" alt="Arudra&apos;s Top Discounts" width={560} height={960} sizes="(max-width: 767px) 26vw, 224px" />
+          </div>
           {discounted.length > 0 ? (
-            <div role="region" tabIndex={0} aria-label="Discounted mobiles" className="catalog-scroll catalog-discounts">
+            <div role="region" tabIndex={0} aria-label="Discounted mobiles" className="catalog-scroll catalog-discounts discounts-rail">
               {discounted.map((product) => <ProductCard key={product.product_id} product={product} variant={product.variant} />)}
             </div>
           ) : <p className="p-4 text-sm text-neutral-600">{loading ? "Loading offers…" : "No discounted mobiles right now."}</p>}

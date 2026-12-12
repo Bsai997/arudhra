@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import "@/components/customer-flow.css";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { CustomerFlowHeader } from "@/components/customer-flow";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 type Address = {
@@ -34,6 +34,21 @@ const emptyAddress: Address = {
 };
 
 export default function ProfilePage() {
+  return (
+    <Suspense fallback={<main className="min-h-screen bg-[#fcfaf7] p-8">Loading profile...</main>}>
+      <ProfileContent />
+    </Suspense>
+  );
+}
+
+function ProfileContent() {
+  const returnTo = useSearchParams().get("returnTo");
+  const checkoutBack = returnTo === "/checkout" || returnTo?.startsWith("/checkout?") ? returnTo : null;
+  const checkoutHeader = checkoutBack && (
+    <div className="flow-address-checkout-header">
+      <CustomerFlowHeader title="Support Arudra" backHref={checkoutBack} />
+    </div>
+  );
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -167,11 +182,12 @@ export default function ProfilePage() {
   }
 
   if (loading) {
-    return <main className="min-h-screen bg-[#fcfaf7] p-8">Loading profile...</main>;
+    return <main className={checkoutBack ? "flow-purchase" : "min-h-screen bg-[#fcfaf7]"}>{checkoutHeader}<p className="p-8">Loading profile...</p></main>;
   }
 
   return (
-    <main className="min-h-screen bg-[#fcfaf7]">
+    <main className={checkoutBack ? "flow-purchase" : "min-h-screen bg-[#fcfaf7]"}>
+      {checkoutHeader}
       <div className="mx-auto max-w-6xl px-4 py-6">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h1 className="text-2xl font-bold tracking-tight">Profile</h1>

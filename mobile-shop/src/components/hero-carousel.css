@@ -29,8 +29,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .storefront-hero-carousel [data-slide-motion] {
     --slide-offset: 100%;
-    animation-duration: 900ms;
-    animation-timing-function: cubic-bezier(.22, .61, .36, 1);
+    animation-duration: 680ms;
+    animation-timing-function: cubic-bezier(.22, 1, .36, 1);
     animation-fill-mode: both;
   }
 

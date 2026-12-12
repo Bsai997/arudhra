@@ -43,7 +43,6 @@ export function StorefrontHeader() {
               <span>{label}</span>
             </Link>
           ))}
-          <Link className="storefront-contact" href="/#contact">Contact Us</Link>
         </nav>
       </header>
       <div aria-hidden="true" className="storefront-spacer" />

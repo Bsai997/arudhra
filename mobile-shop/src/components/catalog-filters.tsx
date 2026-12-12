@@ -60,7 +60,7 @@ export function CatalogFilters({ heading, count, brands, ramOptions, storageOpti
   }
 
   return (
-    <div className="catalog-filter-header">
+    <div className="catalog-filter-header" data-reveal="pending">
       <div className="catalog-filter-heading">
         {heading}
         <button ref={toggleRef} type="button" className="catalog-filter-toggle" aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpanded(!expanded)}>

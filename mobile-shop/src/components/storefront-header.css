@@ -38,7 +38,9 @@
 .storefront-cart > a, .storefront-profile > :is(a, button) { width: 44px; height: 44px; background: #fff; }
 .storefront-cart > a:hover, .storefront-profile > :is(a, button):hover { background: #fff3e6; }
 .storefront-back { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 8px; }
-.storefront-back:hover, .storefront-orders:hover { background: #ffffff55; border-radius: 8px; }
+.storefront-header :is(.storefront-back, .storefront-orders, .storefront-navigation a) { color: #fff; border-radius: 8px; }
+.storefront-header :is(.storefront-back, .storefront-orders, .storefront-navigation a):hover { background: rgb(255 255 255 / 16%); }
+.storefront-header :is(.storefront-back, .storefront-orders, .storefront-navigation a):active { background: rgb(255 255 255 / 26%); }
 
 .storefront-search-shell { grid-area: search; position: relative; min-width: 0; z-index: 2; color: #381707; }
 .storefront-search {
@@ -65,17 +67,13 @@
   align-items: stretch;
 }
 .storefront-navigation a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; border-radius: 8px; font-size: clamp(.56rem, 2.7vw, .78rem); font-weight: 700; line-height: 1.12; text-align: center; }
-.storefront-navigation a:hover { background: #ffffff55; }
-.storefront-navigation .storefront-contact { display: none; }
 .storefront-header :is(a, button):focus-visible { outline: 2px solid #702c0d; outline-offset: -2px; }
 .storefront-spacer { height: calc(var(--storefront-toolbar-height) + var(--storefront-navigation-height)); flex: none; }
 
 @media (min-width: 768px) {
   :root { --storefront-toolbar-height: 60px; --storefront-navigation-height: 44px; }
   .storefront-toolbar { grid-template: 1fr / minmax(166px, 1fr) minmax(0, 2.1fr) auto auto auto; grid-template-areas: "identity search orders cart profile"; column-gap: 10px; }
-  .storefront-navigation { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .storefront-navigation a { flex-direction: row; gap: 7px; font-size: .8rem; }
-  .storefront-navigation .storefront-contact { display: flex; }
 }
 @media (min-width: 1024px) {
   .storefront-toolbar { column-gap: 14px; }

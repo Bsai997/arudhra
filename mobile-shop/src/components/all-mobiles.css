@@ -23,3 +23,12 @@
 @media (max-width: 640px) {
   .catalog-scroll { --catalog-card-width: 165px; }
 }
+
+.discounts-layout { display: grid; grid-template-columns: clamp(72px, 26%, 224px) minmax(0, 1fr); gap: 12px; }
+.discounts-poster { position: relative; min-width: 0; min-height: 120px; margin-block: 6px; }
+.discounts-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: right top; }
+.discounts-rail { padding: 6px 3px; }
+.catalog-card h3 { overflow-wrap: anywhere; }
+@media (min-width: 768px) {
+  .discounts-layout { grid-template-columns: clamp(180px, 24%, 224px) minmax(0, 1fr); gap: 16px; }
+}

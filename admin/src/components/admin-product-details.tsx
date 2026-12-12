@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { AdminHeader, AdminIcon } from "./admin-header";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
@@ -108,7 +109,7 @@ function EditForm({
         </label>
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onCancel} className="rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold">Cancel</button>
-          <button disabled={saving} className="rounded-full bg-[#F26921] px-5 py-2 text-sm font-semibold text-white disabled:opacity-60">
+          <button disabled={saving} className="rounded-full bg-[var(--admin-brand-orange)] px-5 py-2 text-sm font-semibold text-white disabled:opacity-60">
             {saving ? "Saving…" : "Save changes"}
           </button>
         </div>
@@ -348,7 +349,7 @@ export function AdminProductDetails() {
     return (
       <main className="min-h-screen bg-[#fcfaf7] p-6 text-center">
         <p role="alert" className="text-sm text-red-700">{notice || "Product not found."}</p>
-        <Link href="/dashboard" className="mt-5 inline-block rounded-full bg-[#F26921] px-5 py-2.5 text-sm font-semibold text-white">Back to dashboard</Link>
+        <Link href="/dashboard" className="mt-5 inline-block rounded-full bg-[var(--admin-brand-orange)] px-5 py-2.5 text-sm font-semibold text-white">Back to dashboard</Link>
       </main>
     );
   }
@@ -361,33 +362,8 @@ export function AdminProductDetails() {
     : 0;
 
   return (
-    <main className="min-h-screen bg-[#fcfaf7] text-stone-950">
-      <header className="sticky top-0 z-30 border-b border-orange-200 bg-[#fff3e9] shadow-sm">
-        <div className="mx-auto flex min-h-[68px] max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-8">
-          <Link href="/dashboard" className="flex shrink-0 items-center gap-2 font-bold tracking-tight">
-            <Image src="/promotions/favicon.ico" width={30} height={30} alt="" />
-            <span>Arudra Mobiles</span>
-          </Link>
-          <form onSubmit={submitSearch} role="search" className="hidden min-w-0 max-w-[470px] flex-1 items-center gap-2 rounded-full border border-stone-200 bg-stone-50 px-4 py-2 sm:flex">
-            <input type="search" aria-label="Search similar mobiles" placeholder="Search mobiles" value={search} onChange={(event) => setSearch(event.target.value)} className="w-full bg-transparent text-sm outline-none placeholder:text-stone-400" />
-            {search && <button type="button" aria-label="Clear search" onClick={() => setSearch("")} className="text-lg leading-none text-stone-500">×</button>}
-            <button type="submit" aria-label="Search" className="text-lg text-stone-500">⌕</button>
-          </form>
-          <button type="button" onClick={signOut} className="shrink-0 rounded-full border border-orange-300 bg-white px-3 py-2 text-xs font-semibold text-[#713112] hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-orange-800">Sign out</button>
-        </div>
-        <form onSubmit={submitSearch} role="search" className="mx-4 mb-2 flex items-center gap-2 rounded-full border border-stone-200 bg-stone-50 px-4 py-2 sm:hidden">
-          <input type="search" aria-label="Search similar mobiles" placeholder="Search mobiles" value={search} onChange={(event) => setSearch(event.target.value)} className="w-full bg-transparent text-sm outline-none placeholder:text-stone-400" />
-          {search && <button type="button" aria-label="Clear search" onClick={() => setSearch("")} className="text-lg leading-none text-stone-500">×</button>}
-          <button type="submit" aria-label="Search" className="text-lg text-stone-500">⌕</button>
-        </form>
-        <nav aria-label="Admin navigation" className="mx-auto flex max-w-7xl items-center justify-between gap-4 overflow-x-auto border-t border-stone-100 px-4 py-3 text-xs text-stone-700 sm:px-8 sm:text-sm">
-          <Link href="/dashboard">Home</Link>
-          <Link href="/dashboard#brand-mobiles">All Mobiles</Link>
-          <Link href="/dashboard#brand-mobiles">Latest Launches</Link>
-          <Link href="/dashboard#deals">Trending Deals</Link>
-          <Link href="/dashboard#brand-mobiles">Best Offers</Link>
-        </nav>
-      </header>
+    <main className="admin-storefront-page min-h-screen bg-white text-stone-950">
+      <AdminHeader search={search} onSearchChange={setSearch} onSearch={submitSearch} onSignOut={signOut} detail />
 
       {notice && (
         <div role="status" className="fixed right-4 top-4 z-40 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-950 shadow-lg">
@@ -424,7 +400,7 @@ export function AdminProductDetails() {
                     <h1 className="mt-1 text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">{product.product_name}</h1>
                   </div>
                   {selectedVariant && (
-                    <button type="button" onClick={() => beginEdit(product, selectedVariant)} className="shrink-0 rounded-full border border-orange-200 px-3 py-2 text-xs font-bold text-orange-800 hover:bg-orange-50">Edit</button>
+                    <button type="button" onClick={() => beginEdit(product, selectedVariant)} className="admin-action shrink-0 rounded-full border border-orange-200 px-3 py-2 text-xs font-bold text-orange-800 hover:bg-orange-50"><AdminIcon name="edit" /> Edit</button>
                   )}
                 </div>
                 <p className="mt-2 text-sm leading-6 text-slate-600">{product.description || `${product.product_name} by ${product.brandName}.`}</p>
@@ -510,23 +486,25 @@ export function AdminProductDetails() {
               {relatedProducts.map((item) => {
                 const variant = item.variants.find((option) => option.stock_quantity > 0) ?? item.variants[0];
                 return (
-                  <article key={item.product_id} className="group flex min-w-0 flex-col rounded-2xl border border-stone-200 p-3 shadow-sm transition-shadow hover:shadow-md">
-                    <Link href={`/dashboard/products/${encodeURIComponent(item.slug)}`} aria-label={`View ${item.product_name}`} className="flex h-36 items-center justify-center overflow-hidden rounded-xl bg-[#fdf1e9] p-3 sm:h-44">
+                  <article key={item.product_id} className="admin-product-card">
+                    <Link href={`/dashboard/products/${encodeURIComponent(item.slug)}`} aria-label={`View ${item.product_name}`} className="admin-card-image grid h-36 place-items-center sm:h-44">
                       {variant.image_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={variant.image_url} alt={item.product_name} loading="lazy" className="h-full w-full object-contain motion-safe:transition-transform motion-safe:group-hover:scale-105" />
+                        <img src={variant.image_url} alt={item.product_name} loading="lazy" className="h-full w-full object-contain" />
                       ) : <span className="text-xs text-stone-500">Image not added</span>}
                     </Link>
-                    <h3 className="mt-3 line-clamp-2 min-h-10 text-sm font-bold sm:text-base">
-                      <Link href={`/dashboard/products/${encodeURIComponent(item.slug)}`} className="hover:underline">{item.product_name}</Link>
-                    </h3>
-                    <p className="mt-1 text-xs font-medium text-stone-500">{item.brandName}</p>
-                    <p className="mt-1 text-xs text-stone-500">{variant.ram_gb} GB RAM · {variant.storage_gb} GB · {variant.color}</p>
-                    <div className="mt-auto pt-2">
-                      {variant.mrp_price != null && variant.mrp_price > variant.price && <p className="text-xs text-stone-500 line-through">{money.format(variant.mrp_price)}</p>}
-                      <p className="text-lg font-black text-green-700">{money.format(variant.price)}</p>
-                      <p className="mt-1 text-xs text-stone-500">{variant.stock_quantity > 0 ? "In stock" : "Out of stock"}</p>
-                      <Link href={`/dashboard/products/${encodeURIComponent(item.slug)}?edit=${variant.variant_id}`} className="mt-3 inline-flex w-full justify-center rounded-full border border-orange-300 px-3 py-2 text-sm font-semibold text-orange-800 hover:bg-orange-50">Edit product</Link>
+                    <div className="admin-card-info">
+                      <h3 className="line-clamp-2 min-h-10 text-sm font-bold sm:text-base">
+                        <Link href={`/dashboard/products/${encodeURIComponent(item.slug)}`} className="hover:underline">{item.product_name}</Link>
+                      </h3>
+                      <p className="mt-1 text-xs font-medium admin-card-spec">{item.brandName}</p>
+                      <p className="mt-1 text-xs admin-card-spec">{variant.ram_gb} GB RAM · {variant.storage_gb} GB · {variant.color}</p>
+                      <div className="mt-auto pt-2">
+                        <div className="admin-card-price-slot">{variant.mrp_price != null && variant.mrp_price > variant.price && <p className="admin-card-mrp text-xs line-through">{money.format(variant.mrp_price)}</p>}</div>
+                        <p className="text-lg font-black tabular-nums">{money.format(variant.price)}</p>
+                        <p className={variant.stock_quantity > 0 ? "admin-card-positive mt-1 text-xs" : "admin-card-spec mt-1 text-xs"}>{variant.stock_quantity > 0 ? "In stock" : "Out of stock"}</p>
+                        <Link href={`/dashboard/products/${encodeURIComponent(item.slug)}?edit=${variant.variant_id}`} className="mt-3 inline-flex w-full justify-center rounded-full border border-orange-300 px-3 py-2 text-sm font-semibold text-orange-800 hover:bg-orange-50">Edit product</Link>
+                      </div>
                     </div>
                   </article>
                 );

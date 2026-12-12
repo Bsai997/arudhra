@@ -91,7 +91,7 @@ export function HeroCarousel({ intervalMs = 5000 }: {
       aria-label="Store promotions"
       aria-roledescription="carousel"
       className="storefront-hero-carousel"
-      data-reveal="entered"
+      data-reveal="pending"
       tabIndex={count > 1 && reducedMotion ? 0 : undefined}
       onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
       onPointerLeave={(event) => { if (event.pointerType === "mouse") setHovered(false); }}

@@ -8,7 +8,7 @@ import {
 } from "@/lib/image-storage";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
-type BrandRow = { brand_id: number; brand_name: string };
+type BrandRow = { brand_id: number; brand_name: string; logo_url: string | null };
 type ProductRow = {
   product_id: number;
   brand_id: number;
@@ -85,7 +85,7 @@ export async function GET() {
 
   const supabase = createAdminSupabaseClient();
   const [brandResult, productResult, variantResult] = await Promise.all([
-    supabase.from("brands").select("brand_id, brand_name").order("brand_name"),
+    supabase.from("brands").select("brand_id, brand_name, logo_url").order("brand_name"),
     supabase
       .from("products")
       .select("product_id, brand_id, product_name, slug, description, is_active")

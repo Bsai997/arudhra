@@ -26,7 +26,7 @@ export type AdminBanner = {
   is_active: boolean;
 };
 
-export type AdminBrand = { brand_id: number; brand_name: string };
+export type AdminBrand = { brand_id: number; brand_name: string; logo_url?: string | null };
 export type AdminProduct = {
   product_id: number;
   brand_id: number;

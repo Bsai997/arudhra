@@ -38,7 +38,7 @@ export function StorefrontFooter() {
 
   return (
     <footer className="storefront-footer">
-      <div className="storefront-footer-inner">
+      <div className="storefront-footer-inner" data-reveal="pending">
         <div className="storefront-footer-grid">
           <section id="contact" className="storefront-footer-brand">
             <Link href="/" className="storefront-footer-logo">
