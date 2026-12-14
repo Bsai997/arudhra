@@ -104,7 +104,7 @@ function ProductCard({ product, variant, featured = false }: {
             }}
             className={featured ? "mt-1.5 w-fit" : "mt-1.5 w-full"}
           />}
-          {variant && <p className={inStock ? "mt-2 text-xs text-green-800" : "mt-2 text-sm text-neutral-600"}>{inStock ? "In stock" : "Out of stock"}</p>}
+          {/* {variant && <p className={inStock ? "mt-2 text-xs text-green-800" : "mt-2 text-sm text-neutral-600"}>{inStock ? "In stock" : "Out of stock"}</p>} */}
         </div>
       </div>
     </article>

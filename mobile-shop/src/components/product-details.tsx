@@ -126,7 +126,6 @@ function ProductDetailsForSlug({ slug }: { slug: string }) {
           </div>
 
           <div className="product-info">
-            <p className="text-sm font-semibold text-orange-900">{product.brands.brand_name}</p>
             <h1 className="mt-1 text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">{product.product_name}</h1>
             {product.description && <p className="mt-2 text-sm leading-relaxed text-stone-600">{product.description}</p>}
 
@@ -179,15 +178,19 @@ function ProductDetailsForSlug({ slug }: { slug: string }) {
                   </p>
                 </section>
                 <div className="product-purchase">
-                  <AddToCartButton item={cartItem} disabled={!isInStock(variant)} className="w-full" />
                   <BuyNowButton item={cartItem} disabled={!isInStock(variant)} className="product-action product-action-primary" />
+                  <AddToCartButton item={cartItem} disabled={!isInStock(variant)} className="w-full" />
                   <a
                     href={`https://wa.me/?text=${encodeURIComponent(`I'm interested in ${product.brands.brand_name} ${product.product_name}, ${variant.ram_gb} GB RAM, ${variant.storage_gb} GB storage${variant.color ? `, ${variant.color}` : ""} (${currency.format(variant.price)}).`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="product-action product-whatsapp"
                   >
-                    Order thorugh WhatsApp
+                    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none">
+                      <path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3.5 20.5l1.4-4.3a8.5 8.5 0 1 1 15.6-4.6Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+                      <path d="M8.2 7.6c.3-.3.7-.4 1-.1l1 1.5c.2.3.2.6 0 .9l-.6.7a6.8 6.8 0 0 0 3.8 3.8l.7-.6c.3-.2.6-.2.9 0l1.5 1c.3.3.2.7-.1 1-1 1-2 1.1-3.1.7a10.5 10.5 0 0 1-5.8-5.8c-.4-1.1-.3-2.1.7-3.1Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                    </svg>
+                    Order through WhatsApp
                   </a>
                 </div>
               </>
