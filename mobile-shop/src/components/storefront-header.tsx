@@ -8,11 +8,11 @@ import { StorefrontBack } from "./storefront-back";
 import "./storefront-header.css";
 
 const links = [
-  { label: "Home", href: "/", icon: "m3 11 9-8 9 8v9h-6v-6H9v6H3z" },
-  { label: "All Mobiles", href: "/#brand-mobiles", icon: "M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm4 17h2" },
-  { label: "Special Deal", href: "/#deals", icon: "M3 4h8l10 10-7 7L3 10zm5 4h.01" },
-  { label: "Brands", href: "/#brands", icon: "M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z" },
-  { label: "Best Offers", href: "/#top-discounts", icon: "m13 2-9 12h7l-1 8 10-12h-7z" },
+  { label: "Home", href: "/", icon: "M3 10.5 10.4 3.8a2.4 2.4 0 0 1 3.2 0l7.4 6.7a2.8 2.8 0 0 1 1 2.1V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7.4a2.8 2.8 0 0 1 1-2.1ZM9 22v-6a3 3 0 0 1 6 0v6" },
+  { label: "All Mobiles", href: "/#brand-mobiles", icon: "M10 1.5h4A5.5 5.5 0 0 1 19.5 7v10a5.5 5.5 0 0 1-5.5 5.5h-4A5.5 5.5 0 0 1 4.5 17V7A5.5 5.5 0 0 1 10 1.5ZM10.5 19h3" },
+  { label: "Special Deal", href: "/#deals", icon: null },
+  { label: "Brands", href: "/#brands", icon: "M5 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm11 0h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM5 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Zm11 0h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Z" },
+  { label: "Best Offers", href: "/#top-discounts", icon: "M13 2.8 4.7 13.4a.7.7 0 0 0 .6 1.1h5.3l-.9 6.1a.7.7 0 0 0 1.2.6l8.4-10.6a.7.7 0 0 0-.6-1.1h-5.3l.8-6.1a.7.7 0 0 0-1.2-.6Z" },
   { label: "About Us", href: "/#about", icon: "M12 11v5m0-8h.01M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z" },
 ];
 
@@ -39,7 +39,11 @@ export function StorefrontHeader() {
         <nav aria-label="Shop navigation" className="storefront-navigation">
           {links.map(({ label, href, icon }) => (
             <Link key={href} href={href}>
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={icon} /></svg>
+              {icon ? (
+                <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><path d={icon} /></svg>
+              ) : (
+                <Image src="/promotions/special.png" width={28} height={28} alt="" className="storefront-navigation-image" />
+              )}
               <span>{label}</span>
             </Link>
           ))}
