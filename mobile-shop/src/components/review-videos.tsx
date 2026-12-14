@@ -21,27 +21,57 @@ function ReviewCard({ review, videoRef, onPlay, onEnded }: {
   onEnded: () => void;
 }) {
   const [failed, setFailed] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const [playError, setPlayError] = useState(false);
+  const playerRef = useRef<HTMLVideoElement | null>(null);
 
   return (
     <article className="w-[165px] shrink-0 snap-start overflow-hidden rounded-2xl border border-neutral-200 bg-white sm:w-[200px]">
-      <video
-        ref={videoRef}
-        className="aspect-[9/16] w-full bg-white object-contain"
-        src={review.video_url}
-        controls
-        muted
-        playsInline
-        preload="none"
-        aria-label={review.title}
-        onPlay={onPlay}
-        onEnded={onEnded}
-        onError={() => {
-          console.error("Unable to load review video:", review.id);
-          setFailed(true);
-        }}
-      />
+      <div className="relative">
+        <video
+          ref={(video) => {
+            playerRef.current = video;
+            videoRef(video);
+          }}
+          className="aspect-[9/16] w-full bg-white object-contain"
+          src={review.video_url}
+          controls
+          muted={muted}
+          playsInline
+          preload="none"
+          aria-label={review.title}
+          onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
+          onPlay={onPlay}
+          onEnded={onEnded}
+          onError={() => {
+            console.error("Unable to load review video:", review.id);
+            setFailed(true);
+          }}
+        />
+        <button
+          type="button"
+          aria-label={`${muted ? "Turn on sound for" : "Mute"} ${review.title}`}
+          aria-pressed={!muted}
+          className="absolute inset-x-0 top-0 bottom-14 rounded-t-2xl text-left focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-orange-700"
+          onClick={() => {
+            const video = playerRef.current;
+            if (!video) return;
+            video.muted = !video.muted;
+            setMuted(video.muted);
+            if (video.paused) {
+              setPlayError(false);
+              void video.play().catch((error: unknown) => {
+                console.error("Unable to play review video:", error);
+                setPlayError(true);
+              });
+            }
+          }}
+        />
+
+      </div>
       {/* <h3 className="p-3 text-sm font-semibold">{review.title}</h3> */}
       {failed && <p role="alert" className="px-3 pb-3 text-sm text-red-700">Unable to play this video.</p>}
+      {playError && !failed && <p role="alert" className="px-3 pb-3 text-sm text-red-700">Unable to play this video. Please use the controls to try again.</p>}
     </article>
   );
 }
