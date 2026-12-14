@@ -144,6 +144,14 @@ export function AdminAreaProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    const supabase = createBrowserSupabaseClient();
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") window.location.replace(new URL("/login", window.location.origin).toString());
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
     if (accessCheckStarted.current) return;
     accessCheckStarted.current = true;
 
@@ -186,7 +194,7 @@ export function AdminAreaProvider({ children }: { children: ReactNode }) {
         }
 
         if (loginError) {
-          const { error: signOutError } = await supabase.auth.signOut();
+          const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
           if (signOutError) console.error("Unable to clear rejected admin session:", signOutError);
           router.replace(`/login?loginError=${loginError}`);
           return;

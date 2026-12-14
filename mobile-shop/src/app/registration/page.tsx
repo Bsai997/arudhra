@@ -101,7 +101,7 @@ export default function RegistrationPage() {
         (await verifyProfileIdentity(user, expectedEmail?.trim() || user.email || ""));
       if (!active) return;
       if (identityError) {
-        const { error } = await createClient().auth.signOut();
+        const { error } = await createClient().auth.signOut({ scope: "local" });
         if (!active) return;
         setMessage(
           error

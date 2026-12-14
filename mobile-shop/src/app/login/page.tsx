@@ -55,7 +55,7 @@ export default function LoginPage() {
         const identityError = await verifyProfileIdentity(user, verifiedEmail);
         if (!active) return;
         if (identityError) {
-          const { error } = await supabase.auth.signOut();
+                  const { error } = await supabase.auth.signOut({ scope: "local" });
           if (!active) return;
           const displayMessage =
             identityError === "Your signed-in email was not found in your profile."
@@ -79,7 +79,7 @@ export default function LoginPage() {
           if (profileError) {
             console.error("Unable to verify saved phone number:", profileError);
           }
-          const { error } = await supabase.auth.signOut();
+          const { error } = await supabase.auth.signOut({ scope: "local" });
           if (!active) return;
           const displayMessage = profileError
             ? "Unable to verify your saved phone number. Please try again."
@@ -102,7 +102,7 @@ export default function LoginPage() {
       }
 
       if (method !== "google" || !verifiedEmail || !requestedPhone) {
-        const { error } = await supabase.auth.signOut();
+        const { error } = await supabase.auth.signOut({ scope: "local" });
         if (!active) return;
         setMessage(
           error
@@ -121,7 +121,7 @@ export default function LoginPage() {
       );
       if (!active) return;
       if (identityError) {
-        const { error } = await supabase.auth.signOut();
+        const { error } = await supabase.auth.signOut({ scope: "local" });
         if (!active) return;
         const displayMessage =
           identityError === "Your signed-in email was not found in your profile."

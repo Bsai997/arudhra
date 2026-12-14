@@ -310,7 +310,7 @@ export function AdminProductDetails() {
 
   async function signOut() {
     const supabase = createBrowserSupabaseClient();
-    const { error } = await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut({ scope: "local" });
     if (error) {
       setNotice(error.message);
       return;
