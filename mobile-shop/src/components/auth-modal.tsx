@@ -1,57 +1,64 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 export function AuthModal() {
   const [open, setOpen] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const router = useRouter();
 
   useEffect(() => {
     const supabase = createClient();
     let timer: number | null = null;
 
-    async function checkSession() {
-      const { data } = await supabase.auth.getSession();
-      if (data.session) {
-        setOpen(false);
-        window.localStorage.removeItem("auth-popup-dismissed");
-        return;
-      }
-
-      const dismissed = window.localStorage.getItem("auth-popup-dismissed");
-      if (!dismissed) {
-        timer = window.setTimeout(() => {
-          if (window.location.pathname === "/") setOpen(true);
-        }, 7000);
+    function clearTimer() {
+      if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
       }
     }
 
-    const openModal = () => setOpen(true);
+    function openModal() {
+      clearTimer();
+      window.sessionStorage.setItem("auth-popup-shown", "true");
+      setOpen(true);
+    }
+
     window.addEventListener("open-auth-modal", openModal);
-    checkSession();
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session) {
+        clearTimer();
         setOpen(false);
         window.dispatchEvent(new CustomEvent("auth-session-change"));
+      } else if (timer === null && !window.sessionStorage.getItem("auth-popup-shown")) {
+        timer = window.setTimeout(openModal, 2000);
       }
     });
 
     return () => {
-      if (timer) window.clearTimeout(timer);
+      clearTimer();
       window.removeEventListener("open-auth-modal", openModal);
       subscription.unsubscribe();
     };
   }, []);
 
   function dismiss() {
-    window.localStorage.setItem("auth-popup-dismissed", "true");
     setOpen(false);
+  }
+
+  function playAudio() {
+    if (!audioRef.current) audioRef.current = new Audio("/voicearudra.mpeg");
+    const audio = audioRef.current;
+    audio.currentTime = 0;
+    void audio.play().catch((error: unknown) => {
+      console.error("Could not play sign-in audio:", error);
+    });
   }
 
   function goToLogin() {
@@ -66,6 +73,7 @@ export function AuthModal() {
       role="dialog"
       aria-modal="true"
       aria-label="Sign in"
+      onClickCapture={playAudio}
     >
       <div className="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl">
         <div className="relative overflow-hidden bg-gradient-to-br from-orange-500 to-red-600 px-7 py-7 text-white">
