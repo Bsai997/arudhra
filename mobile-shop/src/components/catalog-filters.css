@@ -46,8 +46,8 @@
 .catalog-stock input { accent-color: #b83c08; }
 .catalog-filter-toggle:focus-visible, .catalog-filters :focus-visible { outline: 2px solid #b83c08; outline-offset: 2px; }
 .catalog-apply, .catalog-clear { min-height: 40px; border-radius: 9px; padding-inline: 10px; font-size: .875rem; font-weight: 700; }
-.catalog-apply { background: #b83c08; color: white; }
-.catalog-apply:hover { background: #9f3308; }
+.catalog-apply { background: var(--brand-orange); color: white; }
+.catalog-apply:hover { background: #db4e0e; }
 .catalog-clear { border: 1px solid #e9c7b5; background: white; color: #a9350a; }
 
 @media (max-width: 960px) {
