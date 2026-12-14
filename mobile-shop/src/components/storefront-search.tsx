@@ -169,7 +169,7 @@ function SearchBox({ initialQuery }: { initialQuery: string }) {
           aria-controls="storefront-search-results"
           aria-autocomplete="list"
           aria-haspopup="listbox"
-          placeholder='Search in "Arudhra Mobiles"'
+          placeholder="Search in Arudra Mobiles"
           value={query}
           onFocus={() => setOpen(true)}
           onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }}

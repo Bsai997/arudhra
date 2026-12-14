@@ -167,6 +167,16 @@ export function AllMobiles({ brands, loading, selectedBrand }: {
           ) : <p className="p-4 text-sm text-neutral-600">{loading ? "Loading offers…" : "No discounted mobiles right now."}</p>}
         </div>
       </section>
+      <section className="mt-6 min-w-0" aria-labelledby="prize-wheel-title">
+        {/* <h2 id="prize-wheel-title" className="mb-3 text-xl font-bold tracking-tight">Prize Wheel</h2> */}
+        <div className="mx-auto w-full max-w-[360px]">
+          <div className="relative z-10 -translate-y-[2%]">
+            <Image src="/promotions/prize-wheel.png" alt="Arudra prize wheel" width={768} height={768} sizes="(max-width: 392px) 100vw, 360px" className="h-auto w-full" />
+            <Image src="/promotions/wheel-pointer.png" alt="" width={768} height={768} sizes="60px" className="absolute bottom-[-2%] left-1/2 w-[15%] -translate-x-1/2" />
+          </div>
+          <Image src="/promotions/wheel-stand.png" alt="" width={2172} height={724} sizes="280px" className="relative mx-auto -mt-[7%] h-auto w-4/5" />
+        </div>
+      </section>
       <section id="brand-mobiles" className="mt-6 min-w-0">
         <CatalogFilters
           heading={<div>
