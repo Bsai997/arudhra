@@ -181,18 +181,17 @@ export function AllMobiles({ brands, loading, selectedBrand }: {
         </div>
       </section> */}
 
-      <section id="top-discounts" className="mt-6 min-w-0">
+        <section id="top-discounts" className="mt-6 min-w-0">
         <h2 data-reveal="pending" className="mb-3 text-xl font-bold tracking-tight">ARUDRA Top Discounts</h2>
         <div role="region" tabIndex={0} aria-label="Discounted mobiles" className="catalog-scroll catalog-discounts">
           <div data-reveal="pending" data-reveal-delay="section" className="relative min-h-40 w-[var(--catalog-card-width)] shrink-0 snap-start overflow-hidden rounded-xl">
-            <Image src="/promotions/top-discounts.png" alt="Arudra’s Top Discounts" fill sizes="(max-width: 640px) 165px, 230px" className="object-fill" />
+            <Image src="/promotions/top.png" alt="Arudra’s Top Discounts" fill sizes="(max-width: 640px) 165px, 230px" className="object-fill" />
           </div>
           {discounted.length > 0 ? (
             discounted.map((product) => <ProductCard key={product.product_id} product={product} variant={product.variant} />)
           ) : <p className="p-4 text-sm text-neutral-600">{loading ? "Loading offers…" : "No discounted mobiles right now."}</p>}
         </div>
       </section>
-
       <section id="brand-mobiles" className="mt-6 min-w-0">
         <CatalogFilters
           heading={<div>
