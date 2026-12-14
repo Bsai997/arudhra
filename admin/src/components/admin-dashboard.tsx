@@ -339,7 +339,7 @@ export function AdminDashboard() {
             <input
               type="search"
               aria-label="Search mobiles"
-              placeholder="Search in Arudhra Mobiles"
+              placeholder="Search in Arudra Mobiles"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               className="w-full bg-transparent text-sm outline-none placeholder:text-stone-400"
@@ -364,7 +364,7 @@ export function AdminDashboard() {
           <input
             type="search"
             aria-label="Search mobiles"
-            placeholder="Search in Arudhra Mobiles"
+            placeholder="Search in Arudra Mobiles"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             className="w-full bg-transparent text-sm outline-none placeholder:text-stone-400"

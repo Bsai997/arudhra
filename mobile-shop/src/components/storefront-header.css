@@ -67,7 +67,7 @@
 }
 .storefront-navigation a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; border-radius: 14px; color: #fff; font-size: clamp(.56rem, 2.7vw, .78rem); font-weight: 600; line-height: 1.12; text-align: center; }
 .storefront-navigation-image { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
-.storefront-navigation a:hover { background: #ffffff55; }
+.storefront-navigation a:hover { background: #ee7432; }
 .storefront-navigation .storefront-contact { display: none; }
 .storefront-header :is(a, button):focus-visible { outline: 2px solid #702c0d; outline-offset: -2px; }
 .storefront-spacer { height: calc(var(--storefront-toolbar-height) + var(--storefront-navigation-height)); flex: none; }
