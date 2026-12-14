@@ -71,7 +71,7 @@ a {
 }
 
 /* Homepage motion and carousel controls */
-#home :is(#deals, #top-discounts, #brand-mobiles, #brands, #about, #contact) {
+#home :is(#deals, #top-discounts, #brand-mobiles, #reviews, #brands, #about, #contact) {
   scroll-margin-top: calc(var(--storefront-toolbar-height, 104px) + var(--storefront-navigation-height, 56px) + 12px);
 }
 

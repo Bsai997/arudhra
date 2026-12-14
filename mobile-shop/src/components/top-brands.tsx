@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AllMobiles, type Brand } from "@/components/all-mobiles";
 import { loadStorefrontCatalog } from "@/lib/storefront-catalog";
+import { ReviewVideos } from "@/components/review-videos";
 
 const brandOrder = ["apple", "samsung", "realme", "oneplus", "motorola", "vivo", "xiaomi", "huawei", "tecno", "infinix"];
 const circularLogos = new Set(["xiaomi", "tecno", "infinix"]);
@@ -55,6 +56,8 @@ export function TopBrands() {
         selectedBrand={selectedBrand}
 
       />
+
+      <ReviewVideos />
 
       <section id="brands" className="mt-5 py-3">
         <h2 data-reveal="pending" data-reveal-delay="section" className="mb-3 text-center text-xl font-semibold tracking-tight sm:text-3xl">Top Brand in ARUDRA Mobiles</h2>

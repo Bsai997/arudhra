@@ -12,7 +12,9 @@ const links = [
   { label: "All Mobiles", href: "/#brand-mobiles", icon: "M10 1.5h4A5.5 5.5 0 0 1 19.5 7v10a5.5 5.5 0 0 1-5.5 5.5h-4A5.5 5.5 0 0 1 4.5 17V7A5.5 5.5 0 0 1 10 1.5ZM10.5 19h3" },
   { label: "Special Deal", href: "/#deals", icon: "/promotions/special.png" },
 { label: "Latest", href: "/#top-discounts", icon: "M13 2.8 4.7 13.4a.7.7 0 0 0 .6 1.1h5.3l-.9 6.1a.7.7 0 0 0 1.2.6l8.4-10.6a.7.7 0 0 0-.6-1.1h-5.3l.8-6.1a.7.7 0 0 0-1.2-.6Z" },
+  
   { label: "Brands", href: "/#brands", icon: "M5 3h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm11 0h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM5 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Zm11 0h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Z" },
+  { label: "Reviews", href: "/#reviews", icon: "M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm6 4v6l5-3-5-3Z" },
  
   { label: "About Us", href: "/#about", icon: "/promotions/aboutus.png" },
 ];
