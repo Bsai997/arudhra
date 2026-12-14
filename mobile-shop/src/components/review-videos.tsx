@@ -26,7 +26,7 @@ function ReviewCard({ review, videoRef, onPlay, onEnded }: {
     <article className="w-[165px] shrink-0 snap-start overflow-hidden rounded-2xl border border-neutral-200 bg-white sm:w-[200px]">
       <video
         ref={videoRef}
-        className="aspect-[9/10] w-full bg-white object-contain"
+        className="aspect-[9/16] w-full bg-white object-contain"
         src={review.video_url}
         controls
         muted
