@@ -5,7 +5,7 @@
 .storefront-footer { background: #201109; color: #fff; }
 .storefront-footer-inner { width: min(100%, 80rem); margin-inline: auto; padding: 18px 16px 8px; }
 .storefront-footer-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.storefront-footer-brand, .storefront-footer-brand #about { scroll-margin-top: 170px; }
+.storefront-footer-brand, .storefront-footer-brand #about { scroll-margin-top: calc(var(--storefront-toolbar-height, 104px) + var(--storefront-navigation-height, 68px) + 12px); }
 .storefront-footer-logo { display: inline-flex; align-items: center; gap: 9px; font-size: 1.1rem; font-weight: 750; }
 .storefront-footer-logo span { color: var(--brand-orange); }
 .storefront-footer-brand p { margin-top: 4px; font-size: .8rem; color: #e7d4c8; }

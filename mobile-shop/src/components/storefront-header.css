@@ -1,6 +1,6 @@
 :root {
   --storefront-toolbar-height: 104px;
-  --storefront-navigation-height: 56px;
+  --storefront-navigation-height: 68px;
 }
 
 .storefront-header {
@@ -61,11 +61,17 @@
 .storefront-navigation {
   height: var(--storefront-navigation-height);
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 2px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(78px, 1fr);
+  gap: 8px;
   align-items: stretch;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
 }
-.storefront-navigation a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; border-radius: 14px; color: #fff; font-size: clamp(.56rem, 2.7vw, .78rem); font-weight: 600; line-height: 1.12; text-align: center; }
+.storefront-navigation a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; border-radius: 14px; color: #fff; font-size: clamp(.56rem, 2.7vw, .78rem); font-weight: 600; line-height: 1.12; text-align: center; scroll-snap-align: start; }
 .storefront-navigation-image { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
 .storefront-navigation a:hover { background: #ee7432; }
 .storefront-navigation .storefront-contact { display: none; }
@@ -78,9 +84,9 @@
 }
 
 @media (min-width: 768px) {
-  :root { --storefront-toolbar-height: 60px; --storefront-navigation-height: 44px; }
+  :root { --storefront-toolbar-height: 60px; --storefront-navigation-height: 56px; }
   .storefront-toolbar { grid-template: 1fr / minmax(166px, 1fr) minmax(0, 2.1fr) auto auto auto; grid-template-areas: "identity search orders cart profile"; column-gap: 10px; }
-  .storefront-navigation { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .storefront-navigation { grid-auto-columns: minmax(110px, 1fr); }
   .storefront-navigation a { flex-direction: row; gap: 7px; font-size: .8rem; }
   .storefront-navigation .storefront-contact { display: flex; }
 }

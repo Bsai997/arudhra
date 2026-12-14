@@ -23,16 +23,16 @@ function ReviewCard({ review, videoRef, onPlay, onEnded }: {
   const [failed, setFailed] = useState(false);
 
   return (
-    <article className="min-w-0 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+    <article className="w-[165px] shrink-0 snap-start overflow-hidden rounded-2xl border border-neutral-200 bg-white sm:w-[200px]">
       <video
         ref={videoRef}
-        className="aspect-[9/16] w-full bg-neutral-900 object-contain"
+        className="aspect-[9/10] w-full bg-white object-contain"
         src={review.video_url}
         controls
         muted
         playsInline
         preload="none"
-        // aria-label={review.title}
+        aria-label={review.title}
         onPlay={onPlay}
         onEnded={onEnded}
         onError={() => {
@@ -53,6 +53,7 @@ export function ReviewVideos() {
   const [activeIndex, setActiveIndex] = useState<number | null>(0);
   const [playbackNotice, setPlaybackNotice] = useState("");
   const sectionRef = useRef<HTMLElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
   const videoRefs = useRef(new Map<number, HTMLVideoElement>());
   const pageVisible = useSyncExternalStore(subscribeToVisibility, () => !document.hidden, () => false);
 
@@ -121,7 +122,7 @@ export function ReviewVideos() {
       ) : reviews.length === 0 ? (
         <p className="text-sm text-neutral-600">No video reviews yet.</p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div ref={railRef} role="region" aria-label="Review videos" tabIndex={0} className="flex snap-x snap-proximity gap-3 overflow-x-auto pb-2 focus-visible:outline-2 focus-visible:outline-orange-700">
           {reviews.map((review, index) => (
             <ReviewCard
               key={review.id}
@@ -134,7 +135,19 @@ export function ReviewVideos() {
                 setPlaybackNotice("");
                 setActiveIndex(index);
               }}
-              onEnded={() => setActiveIndex(index + 1 < reviews.length ? index + 1 : null)}
+              onEnded={() => {
+                const next = reviews[index + 1];
+                const rail = railRef.current;
+                const nextVideo = next && videoRefs.current.get(next.id);
+                if (rail && nextVideo) {
+                  const offset = nextVideo.getBoundingClientRect().left - rail.getBoundingClientRect().left;
+                  rail.scrollBy({
+                    left: offset,
+                    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+                  });
+                }
+                setActiveIndex(next ? index + 1 : null);
+              }}
             />
           ))}
         </div>
