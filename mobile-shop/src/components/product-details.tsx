@@ -181,7 +181,14 @@ function ProductDetailsForSlug({ slug }: { slug: string }) {
                 <div className="product-purchase">
                   <AddToCartButton item={cartItem} disabled={!isInStock(variant)} className="w-full" />
                   <BuyNowButton item={cartItem} disabled={!isInStock(variant)} className="product-action product-action-primary" />
-                  <button type="button" disabled className="product-action product-whatsapp">WhatsApp ordering unavailable</button>
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(`I'm interested in ${product.brands.brand_name} ${product.product_name}, ${variant.ram_gb} GB RAM, ${variant.storage_gb} GB storage${variant.color ? `, ${variant.color}` : ""} (${currency.format(variant.price)}).`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="product-action product-whatsapp"
+                  >
+                    Order thorugh WhatsApp
+                  </a>
                 </div>
               </>
             ) : <p className="mt-4 text-sm font-medium text-stone-600">Currently unavailable</p>}

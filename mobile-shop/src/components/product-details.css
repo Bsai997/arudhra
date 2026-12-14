@@ -19,7 +19,22 @@
 .product-purchase .add-to-cart:not(:disabled):hover { background: #fff0e7; }
 .product-purchase .product-action { border-radius: 9999px; }
 .product-action { width: 100%; }
-.product-whatsapp:disabled { grid-column: 1 / -1; border-color: #e7e3df; background: #f8f7f5; color: #57534e; opacity: 1; cursor: not-allowed; }
+.product-whatsapp {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-color: #277945;
+  background: #2b844c;
+  color: #fff;
+  text-align: center;
+}
+
+.product-whatsapp:hover {
+  border-color: #1b6037;
+  background: #20663d;
+}
+
 .product-action-primary { color: #fff; background: #F26921; }
 .product-action-primary:not(:disabled):hover { background: #DE5E1C; }
 .similar-nav button { color: #a13508; background: #fff; }

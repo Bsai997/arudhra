@@ -43,9 +43,9 @@ export function StorefrontFooter() {
           <section id="contact" className="storefront-footer-brand">
             <Link href="/" className="storefront-footer-logo">
               <Image src="/favicon.ico" width={32} height={32} alt="" />
-              <span>Arudhra Mobiles</span>
+              <span>Arudra Mobiles</span>
             </Link>
-            <p id="about">Shop mobile phones and accessories at Arudhra Mobiles.</p>
+            <p id="about">Shop mobile phones and accessories at Arudra Mobiles.</p>
             <p>Store location · India · 534202</p>
           </section>
           <FooterGroup title="Shop" links={[
@@ -66,7 +66,7 @@ export function StorefrontFooter() {
           <FooterGroup title="Company" links={[{ label: "About Us", href: "/#about" }]} />
         </div>
         <div className="storefront-footer-bottom">
-          <p>© {year} Arudhra Mobiles</p>
+          <p>© {year} Arudra Mobiles</p>
           <button type="button" onClick={() => {
             const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
             window.scrollTo({ top: 0, behavior });

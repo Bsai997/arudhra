@@ -166,7 +166,7 @@ export function AllMobiles({ brands, loading, selectedBrand }: {
   const storageOptions = [...new Set(variants.map((variant) => variant.storage_gb))].sort((a, b) => a - b);
   return (
     <>
-      <section id="deals">
+      {/* <section id="deals">
         <h2 data-reveal="pending" className="mb-3 text-xl font-bold tracking-tight">Top Offers</h2>
         <div className="grid grid-cols-[min(26%,15rem)_minmax(0,1fr)] gap-2 sm:gap-3">
         <Image data-reveal="pending" src="/promotions/accessories-bundle.png" loading="eager" alt="Arudra Mega Offers" width={654} height={644} sizes="25vw" className="h-auto w-full self-center" />
@@ -179,16 +179,16 @@ export function AllMobiles({ brands, loading, selectedBrand }: {
           </div>
         </div>
         </div>
-      </section>
+      </section> */}
 
       <section id="top-discounts" className="mt-6 min-w-0">
-        <h2 data-reveal="pending" className="mb-3 text-xl font-bold tracking-tight">Top Discounts</h2>
-        <div className="grid min-w-0 grid-cols-[minmax(70px,18%)_minmax(0,1fr)] gap-3">
-          <Image data-reveal="pending" data-reveal-delay="section" src="/promotions/top-discounts.png" alt="Arudra’s Top Discounts" width={560} height={960} sizes="18vw" className="h-auto w-full max-w-40 self-start rounded-xl" />
+        <h2 data-reveal="pending" className="mb-3 text-xl font-bold tracking-tight">ARUDRA Top Discounts</h2>
+        <div role="region" tabIndex={0} aria-label="Discounted mobiles" className="catalog-scroll catalog-discounts">
+          <div data-reveal="pending" data-reveal-delay="section" className="relative min-h-40 w-[var(--catalog-card-width)] shrink-0 snap-start overflow-hidden rounded-xl">
+            <Image src="/promotions/top-discounts.png" alt="Arudra’s Top Discounts" fill sizes="(max-width: 640px) 165px, 230px" className="object-fill" />
+          </div>
           {discounted.length > 0 ? (
-            <div role="region" tabIndex={0} aria-label="Discounted mobiles" className="catalog-scroll catalog-discounts">
-              {discounted.map((product) => <ProductCard key={product.product_id} product={product} variant={product.variant} />)}
-            </div>
+            discounted.map((product) => <ProductCard key={product.product_id} product={product} variant={product.variant} />)
           ) : <p className="p-4 text-sm text-neutral-600">{loading ? "Loading offers…" : "No discounted mobiles right now."}</p>}
         </div>
       </section>

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import "./product-actions.css";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { ThumbsUp } from "lucide-react";
 
 export type CartVariant = {
   variantId: number;
@@ -146,18 +147,25 @@ export function AddToCartButton({
   }
 
   const isAdded = addedVariantId === item.variantId;
+return (
+  <button
+    type="button"
+    onClick={() => void run(addToCart)}
+    disabled={disabled || pending}
+    className={"add-to-cart " + (className || "mt-3 w-full")}
+    aria-live="polite"
+  >
+    {isAdded ? (
+      <span className="inline-flex items-center justify-center gap-1.5">
+        <span>Added</span>
+        <ThumbsUp className="h-4 w-4" aria-hidden="true" />
+      </span>
+    ) : (
+      "Add to Cart"
+    )}
+  </button>
+);
 
-  return (
-    <button
-      type="button"
-      onClick={() => void run(addToCart)}
-      disabled={disabled || pending}
-      className={"add-to-cart " + (className || "mt-3 w-full")}
-      aria-live="polite"
-    >
-      {isAdded ? "Added ✓" : "Add to Cart"}
-    </button>
-  );
 }
 
 export function BuyNowButton({
