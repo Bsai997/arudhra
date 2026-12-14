@@ -170,7 +170,6 @@ function SearchBox({ initialQuery }: { initialQuery: string }) {
           aria-autocomplete="list"
           aria-haspopup="listbox"
           placeholder='Search in "Arudhra Mobiles"'
-          // className="placeholder:font-bold" 
           value={query}
           onFocus={() => setOpen(true)}
           onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }}

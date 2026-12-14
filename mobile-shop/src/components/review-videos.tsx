@@ -34,11 +34,10 @@ function ReviewCard({ review, videoRef, onPlay, onEnded }: {
             videoRef(video);
           }}
           className="aspect-[9/16] w-full bg-white object-contain"
-          src={review.video_url}
-          controls
+          src={review.video_url.includes("#") ? review.video_url : `${review.video_url}#t=0.001`}
           muted={muted}
           playsInline
-          preload="none"
+          preload="metadata"
           aria-label={review.title}
           onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
           onPlay={onPlay}
@@ -52,7 +51,7 @@ function ReviewCard({ review, videoRef, onPlay, onEnded }: {
           type="button"
           aria-label={`${muted ? "Turn on sound for" : "Mute"} ${review.title}`}
           aria-pressed={!muted}
-          className="absolute inset-x-0 top-0 bottom-14 rounded-t-2xl text-left focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-orange-700"
+          className="absolute inset-0 rounded-2xl text-left focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-orange-700"
           onClick={() => {
             const video = playerRef.current;
             if (!video) return;
@@ -69,9 +68,8 @@ function ReviewCard({ review, videoRef, onPlay, onEnded }: {
         />
 
       </div>
-      {/* <h3 className="p-3 text-sm font-semibold">{review.title}</h3> */}
       {failed && <p role="alert" className="px-3 pb-3 text-sm text-red-700">Unable to play this video.</p>}
-      {playError && !failed && <p role="alert" className="px-3 pb-3 text-sm text-red-700">Unable to play this video. Please use the controls to try again.</p>}
+      {playError && !failed && <p role="alert" className="px-3 pb-3 text-sm text-red-700">Unable to play this video. Tap the video to try again.</p>}
     </article>
   );
 }
@@ -133,7 +131,7 @@ export function ReviewVideos() {
     void video.play().catch((error: unknown) => {
       if (cancelled) return;
       console.error("Unable to autoplay review video:", error);
-      setPlaybackNotice("Autoplay is unavailable. Use the video controls to play.");
+      setPlaybackNotice("Autoplay is unavailable. Tap a video to play.");
     });
     return () => {
       cancelled = true;

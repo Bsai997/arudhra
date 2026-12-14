@@ -19,9 +19,8 @@ export function readCatalogFilters(params: Pick<URLSearchParams, "get">) {
   };
 }
 
-export function CatalogFilters({ heading, count, brands, ramOptions, storageOptions, relevance = false }: {
+export function CatalogFilters({ heading, brands, ramOptions, storageOptions, relevance = false }: {
   heading: ReactNode;
-  count: ReactNode;
   brands: Brand[];
   ramOptions: number[];
   storageOptions: number[];
@@ -72,7 +71,7 @@ export function CatalogFilters({ heading, count, brands, ramOptions, storageOpti
           <svg className="catalog-filter-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
         </button>
       </div>
-      {count && <p role="status" className="catalog-filter-count">{count}</p>}
+
       <div id={panelId} className="catalog-filter-panel" data-expanded={expanded} inert={!expanded}>
         <div className="catalog-filter-content">
           <form key={formKey} aria-label="Product filters" className="catalog-filters" onSubmit={applyFilters} onKeyDown={(event) => {

@@ -15,8 +15,7 @@
     "next": "16.4.6",
     "razorpay": "^2.9.8",
     "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "stripe": "^23.2.0"
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

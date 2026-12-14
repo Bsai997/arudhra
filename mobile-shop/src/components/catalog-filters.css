@@ -1,7 +1,6 @@
 .catalog-filter-header { margin-bottom: 12px; }
 .catalog-filter-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .catalog-filter-heading > :first-child { min-width: 0; overflow-wrap: anywhere; }
-.catalog-filter-count { margin-top: 4px; color: #57534e; font-size: .875rem; }
 .catalog-filter-toggle {
   display: inline-flex;
   flex: none;

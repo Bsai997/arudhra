@@ -1,31 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 export function AuthModal() {
   const [open, setOpen] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const router = useRouter();
 
   useEffect(() => {
     const supabase = createClient();
-    let timer: number | null = null;
-
-    function clearTimer() {
-      if (timer !== null) {
-        window.clearTimeout(timer);
-        timer = null;
-      }
-    }
-
-    function openModal() {
-      clearTimer();
-      window.sessionStorage.setItem("auth-popup-shown", "true");
-      setOpen(true);
-    }
+    const openModal = () => setOpen(true);
 
     window.addEventListener("open-auth-modal", openModal);
 
@@ -33,16 +19,12 @@ export function AuthModal() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session) {
-        clearTimer();
         setOpen(false);
         window.dispatchEvent(new CustomEvent("auth-session-change"));
-      } else if (timer === null && !window.sessionStorage.getItem("auth-popup-shown")) {
-        timer = window.setTimeout(openModal, 2000);
       }
     });
 
     return () => {
-      clearTimer();
       window.removeEventListener("open-auth-modal", openModal);
       subscription.unsubscribe();
     };
@@ -50,15 +32,6 @@ export function AuthModal() {
 
   function dismiss() {
     setOpen(false);
-  }
-
-  function playAudio() {
-    if (!audioRef.current) audioRef.current = new Audio("/voicearudra.mpeg");
-    const audio = audioRef.current;
-    audio.currentTime = 0;
-    void audio.play().catch((error: unknown) => {
-      console.error("Could not play sign-in audio:", error);
-    });
   }
 
   function goToLogin() {
@@ -73,7 +46,6 @@ export function AuthModal() {
       role="dialog"
       aria-modal="true"
       aria-label="Sign in"
-      onClickCapture={playAudio}
     >
       <div className="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl">
         <div className="relative overflow-hidden bg-gradient-to-br from-orange-500 to-red-600 px-7 py-7 text-white">

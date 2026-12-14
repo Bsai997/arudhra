@@ -69,8 +69,6 @@ export function SearchResults() {
     .filter((product) => product.is_active !== false)
     .flatMap((product) => product.product_variants.filter((item) => item.is_active !== false)));
   const options = (key: "ram_gb" | "storage_gb") => [...new Set(variants.map((item) => item[key]))].sort((a, b) => a - b);
-  const productCount = new Set(rows.map(({ product }) => product.product_id)).size;
-
   const heading = <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{query ? `Search results for “${query}”` : "Search mobiles"}</h1>;
 
   return (
@@ -82,7 +80,6 @@ export function SearchResults() {
           <>
             <CatalogFilters
               heading={heading}
-              count={<>{productCount} {productCount === 1 ? "matching model" : "matching models"} · {rows.length} {rows.length === 1 ? "configuration" : "configurations"}</>}
               brands={brands}
               ramOptions={options("ram_gb")}
               storageOptions={options("storage_gb")}

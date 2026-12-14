@@ -49,10 +49,9 @@ function selectVariant(product: CatalogProduct) {
   return active.find((variant) => (variant.stock_quantity ?? 0) > 0) ?? active[0];
 }
 
-function ProductCard({ product, variant, featured = false }: {
+function ProductCard({ product, variant }: {
   product: CatalogProduct;
   variant?: Variant;
-  featured?: boolean;
 }) {
   const imageUrl = variant?.image_url ?? "";
   const href = `/product/${product.slug}`;
@@ -60,29 +59,25 @@ function ProductCard({ product, variant, featured = false }: {
   const inStock = (variant?.stock_quantity ?? 0) > 0;
 
   return (
-    <article data-reveal="pending" data-reveal-delay={featured ? "section" : undefined} data-reveal-stagger={featured ? undefined : "product"} className={featured
-      ? "flex min-w-0 flex-1 flex-row-reverse items-center gap-2 p-2.5 sm:gap-4 sm:p-4"
-      : "catalog-card group flex min-w-0 shrink-0 snap-start flex-col rounded-2xl border border-neutral-200 bg-white p-2 shadow-sm transition-shadow hover:shadow-md focus-within:border-orange-300"}>
-      <Link href={href} aria-label={product.product_name} className={featured
-        ? "block h-28 w-[42%] shrink-0 sm:h-40 lg:h-48"
-        : "block h-28 overflow-hidden rounded-xl bg-[#FDF1E9] p-2 sm:h-32"}>
+    <article data-reveal="pending" data-reveal-stagger="product" className="catalog-card group flex min-w-0 shrink-0 snap-start flex-col rounded-2xl border border-neutral-200 bg-white p-2 shadow-sm transition-shadow hover:shadow-md focus-within:border-orange-300">
+      <Link href={href} aria-label={product.product_name} className="block h-28 overflow-hidden rounded-xl bg-[#FDF1E9] p-2 sm:h-32">
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={imageUrl} alt="" className="h-full w-full object-contain motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" loading={featured ? "eager" : "lazy"} />
+          <img src={imageUrl} alt="" className="h-full w-full object-contain motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" loading="lazy" />
         ) : (
           <span aria-hidden="true" className="flex h-full w-full items-center justify-center rounded-xl bg-orange-50 text-xs font-medium text-orange-800">Image not added</span>
         )}
       </Link>
-      <div className={featured ? "min-w-0 flex-1" : "flex grow flex-col pt-2"}>
+      <div className="flex grow flex-col pt-2">
         <h3 className="line-clamp-2 text-sm font-semibold leading-tight sm:text-base">
           <Link href={href} className="hover:underline">{product.product_name}</Link>
         </h3>
         {variant && <p className="mt-1 text-xs text-neutral-600">
-          {featured && variant.color && `${variant.color} · `}{variant.ram_gb} GB RAM · {variant.storage_gb} GB
+          {variant.ram_gb} GB RAM · {variant.storage_gb} GB
         </p>}
         <div className="mt-auto pt-1">
           {variant && mrp != null && mrp > variant.price && <p className="text-xs text-neutral-600 line-through">{currency.format(mrp)}</p>}
-          {variant && (featured || (mrp != null && mrp > variant.price)) && (
+          {variant && mrp != null && mrp > variant.price && (
             <span className="my-0.5 inline-flex h-[21px] w-[94px] items-center justify-center whitespace-nowrap rounded-[10px] border border-[#F26921] bg-white text-xs font-semibold text-[#F26921]">
               Arudra&apos;s price
             </span>)}
@@ -102,9 +97,8 @@ function ProductCard({ product, variant, featured = false }: {
               price: variant.price,
               mrpPrice: mrp ?? variant.price,
             }}
-            className={featured ? "mt-1.5 w-fit" : "mt-1.5 w-full"}
+            className="mt-1.5 w-full"
           />}
-          {/* {variant && <p className={inStock ? "mt-2 text-xs text-green-800" : "mt-2 text-sm text-neutral-600"}>{inStock ? "In stock" : "Out of stock"}</p>} */}
         </div>
       </div>
     </article>
@@ -139,8 +133,6 @@ export function AllMobiles({ brands, loading, selectedBrand }: {
 
     return variant ? [{ ...product, variant }] : [];
   }).sort((a, b) => discount(b.variant) - discount(a.variant));
-  const featured = products.find((product) => /iphone 18 pro/i.test(product.product_name) && (product.variant?.stock_quantity ?? 0) > 0)
-    ?? products.find((product) => (product.variant?.stock_quantity ?? 0) > 0);
   const needsVariant = Boolean(ram || storage || minPrice || maxPrice || inStock || sort === "discount");
   const visible = products
     .filter((product) => (!selectedBrand || product.brandId === selectedBrand.brand_id)
@@ -155,8 +147,6 @@ export function AllMobiles({ brands, loading, selectedBrand }: {
         : selectVariant({ ...product, product_variants: variants });
       return [{ ...product, variant }];
     });
-  const visibleCount = visible.length;
-
   if (sort === "low") visible.sort((a, b) => (a.variant?.price ?? Infinity) - (b.variant?.price ?? Infinity));
   if (sort === "high") visible.sort((a, b) => (b.variant?.price ?? -Infinity) - (a.variant?.price ?? -Infinity));
   if (sort === "discount") visible.sort((a, b) => discount(b.variant) - discount(a.variant));
@@ -166,22 +156,7 @@ export function AllMobiles({ brands, loading, selectedBrand }: {
   const storageOptions = [...new Set(variants.map((variant) => variant.storage_gb))].sort((a, b) => a - b);
   return (
     <>
-      {/* <section id="deals">
-        <h2 data-reveal="pending" className="mb-3 text-xl font-bold tracking-tight">Top Offers</h2>
-        <div className="grid grid-cols-[min(26%,15rem)_minmax(0,1fr)] gap-2 sm:gap-3">
-        <Image data-reveal="pending" src="/promotions/accessories-bundle.png" loading="eager" alt="Arudra Mega Offers" width={654} height={644} sizes="25vw" className="h-auto w-full self-center" />
-        <div className="flex min-h-32 flex-col overflow-hidden rounded-2xl border-2 border-[#FFDD00] bg-orange-50/30 sm:flex-row">
-          {featured ? <ProductCard product={featured} variant={featured.variant} featured /> : <p className="m-auto p-3 text-sm">{loading ? "Loading featured offer…" : "Featured offers are currently unavailable."}</p>}
-          <div role="group" aria-label="Featured accessories" data-reveal="pending" data-reveal-delay="section" className="flex items-center justify-center gap-3 bg-[#FF681F] px-2 py-2 sm:w-[30%] sm:shrink-0 sm:flex-col sm:gap-0 sm:rounded-l-[24%] sm:px-4">
-            <Image src="/promotions/meta-glasses.png" alt="Meta Glasses" width={388} height={134} sizes="(max-width: 639px) 72px, 140px" className="h-auto w-[32%] max-w-36 sm:w-[80%]" />
-            <Image src="/promotions/speaker.png" alt="Portable speaker" width={415} height={415} sizes="(max-width: 639px) 80px, 170px" className="-my-4 h-auto w-[37%] max-w-44 sm:w-full" />
-            <Image src="/promotions/adapter.png" alt="Wall charger" width={224} height={224} sizes="(max-width: 639px) 42px, 80px" className="h-auto w-[19%] max-w-20 sm:w-[52%]" />
-          </div>
-        </div>
-        </div>
-      </section> */}
-
-        <section id="top-discounts" className="mt-6 min-w-0">
+      <section id="top-discounts" className="mt-6 min-w-0">
         <h2 data-reveal="pending" className="mb-3 text-xl font-bold tracking-tight">ARUDRA Top Discounts</h2>
         <div role="region" tabIndex={0} aria-label="Discounted mobiles" className="catalog-scroll catalog-discounts">
           <div data-reveal="pending" data-reveal-delay="section" className="relative min-h-40 w-[var(--catalog-card-width)] shrink-0 snap-start overflow-hidden rounded-xl">
@@ -198,7 +173,6 @@ export function AllMobiles({ brands, loading, selectedBrand }: {
             <h2 data-reveal="pending" className="text-xl font-bold tracking-tight">All Mobiles</h2>
             {(query || selectedBrand) && <p className="mt-1 text-sm text-stone-600">{query ? "Results for “" + query + "”" : selectedBrand?.brand_name}</p>}
           </div>}
-          count={!loading && <>{visibleCount} matching {visibleCount === 1 ? "mobile" : "mobiles"}</>}
           brands={brands}
           ramOptions={ramOptions}
           storageOptions={storageOptions}
