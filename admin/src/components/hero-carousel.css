@@ -1,0 +1,51 @@
+.storefront-hero-carousel { position: relative; isolation: isolate; }
+
+.storefront-hero-carousel:focus-visible,
+.storefront-hero-carousel:has(.hero-playback:focus-visible) {
+  outline: 2px solid #8c2c08;
+  outline-offset: 4px;
+}
+
+.storefront-hero-carousel .hero-viewport {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2.7% / 8%;
+  touch-action: pan-y;
+}
+
+.storefront-hero-carousel .hero-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The active image sets the height. The departing slide only overlays it. */
+.storefront-hero-carousel [data-slide-motion="leave"] {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .storefront-hero-carousel [data-slide-motion] {
+    --slide-offset: 100%;
+    animation-duration: 900ms;
+    animation-timing-function: cubic-bezier(.22, .61, .36, 1);
+    animation-fill-mode: both;
+  }
+
+  .storefront-hero-carousel [data-slide-direction="back"] { --slide-offset: -100%; }
+  .storefront-hero-carousel [data-slide-motion="enter"] { animation-name: hero-enter; }
+  .storefront-hero-carousel [data-slide-motion="leave"] { animation-name: hero-leave; }
+
+}
+
+@keyframes hero-enter {
+  from { transform: translateX(var(--slide-offset)); }
+  to { transform: translateX(0); }
+}
+
+@keyframes hero-leave {
+  from { transform: translateX(0); visibility: visible; }
+  to { transform: translateX(calc(-1 * var(--slide-offset))); visibility: hidden; }
+}

@@ -1,0 +1,44 @@
+.admin-mirror { min-width: 0; background: white; }
+.admin-hero-actions { position: absolute; inset: 8px 8px auto; display: flex; justify-content: end; gap: 5px; z-index: 2; }
+.admin-hero-actions button { min-height: 32px; padding: 4px 9px; border-radius: 999px; font-size: .72rem; font-weight: 700; }
+.admin-hero-dots { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+.admin-hero-dots button { width: 14px; height: 18px; display: grid; place-items: center; }
+.admin-hero-dots button::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 3px #381707; }
+.admin-hero-dots button[aria-current="true"]::after { background: #F26921; }
+.admin-primary, .admin-outline { display: inline-grid; place-items: center; min-height: 42px; border-radius: 999px; padding: 4px 10px; text-align: center; font-size: .8rem; font-weight: 750; }
+.admin-primary { color: white; background: #F26921; }
+.admin-primary:hover { background: #d84c0c; }
+.admin-outline { border: 1px solid #F26921; color: #a63c12; background: white; }
+.admin-outline:hover { background: #fff1e7; }
+.admin-rail { --card-width: 230px; display: flex; gap: 12px; width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; padding: 3px 3px 8px; }
+.admin-rail.catalog-scroll-hint { scroll-snap-type: none; }
+.admin-rail::-webkit-scrollbar { display: none; }
+.admin-rail:focus-visible { outline: 2px solid #a63c12; outline-offset: 2px; }
+.admin-product-card { width: var(--card-width, 100%); }
+.admin-discounts-rows { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 12px; }
+.admin-discounts-poster { position: relative; flex: none; width: var(--poster-width, 92px); min-height: 180px; overflow: hidden; border-radius: 16px; scroll-snap-align: start; }
+.admin-discounts-poster:focus-visible { outline: 2px solid #a63c12; outline-offset: -3px; }
+.admin-see-more { display: flex; width: fit-content; min-height: 44px; margin: 12px auto 0; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; color: #F26921; font-weight: 650; }
+.admin-see-more:hover { background: #fff1e7; text-decoration: underline; }
+.admin-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr)); grid-auto-rows: 1fr; gap: 12px; }
+.admin-category-rail { --card-width: calc((100% - 12px) / 1.6); }
+.admin-filter-panel { margin-block: 8px 12px; }
+.admin-filter-panel summary { cursor: pointer; width: fit-content; border: 1px solid #f2c7b2; color: #9d380c; border-radius: 9px; padding: 6px 10px; font-size: .875rem; font-weight: 650; }
+.admin-filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px; padding: 10px; margin-top: 6px; border: 1px solid #f2dbcc; border-radius: 12px; background: #fff9f5; }
+.admin-filter-grid label { display: grid; gap: 4px; font-size: .8rem; font-weight: 650; }
+.admin-filter-grid :is(input, select) { width: 100%; min-width: 0; min-height: 38px; border: 1px solid #e1dad4; border-radius: 8px; padding-inline: 8px; background: white; }
+.admin-filter-grid input[type=checkbox] { width: auto; min-height: 0; }
+.admin-filter-grid label:has(input[type=checkbox]) { display: flex; align-items: center; }
+@media (max-width: 640px) { .admin-rail { --card-width: 165px; } .admin-category-rail { --card-width: calc((100% - 12px) / 1.6); } }
+@media (min-width: 430px) { .admin-category-rail { --card-width: calc((100% - 24px) / 2.15); } }
+@media (min-width: 640px) { .admin-category-rail { --card-width: calc((100% - 36px) / 3.15); } }
+@media (min-width: 768px) { .admin-card-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 185px), 1fr)); } }
+@media (min-width: 1024px) { .admin-category-rail { --card-width: calc((100% - 48px) / 4.2); } }
+@media (min-width: 1200px) { .admin-category-rail { --card-width: calc((100% - 60px) / 5.2); } }
+
+.admin-rail-arrows { display: none; gap: 6px; }
+.admin-rail-arrows button { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #f0d8c8; border-radius: 50%; color: #a63c12; font-size: 1.35rem; line-height: 1; }
+.admin-rail-arrows button:not(:disabled):hover { background: #fff1e7; }
+.admin-rail-arrows button:disabled { opacity: .45; }
+.admin-rail-arrows button:focus-visible { outline: 2px solid #a63c12; outline-offset: 2px; }
+@media (min-width: 768px) { .admin-rail-arrows { display: flex; } }

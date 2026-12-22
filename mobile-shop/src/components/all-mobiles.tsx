@@ -2,11 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef } from "react";
 import "./all-mobiles.css";
-import { CatalogFilters, readCatalogFilters } from "./catalog-filters";
+import { PrizeWheel } from "./prize-wheel";
+import { MobileCatalog, useMobileProducts } from "./mobile-catalog";
+import { SeeMoreLink } from "./see-more-link";
+import { useDiscountScrollReveal } from "./use-discount-scroll-reveal";
+import { selectDiscountedMobiles } from "@/lib/discounted-catalog";
 
-import { AddToCartButton } from "@/components/product-actions";
+import { ProductCard } from "./product-card";
+import { HorizontalProductSection } from "./horizontal-product-section";
+
+export { ProductCard } from "./product-card";
 
 export type Variant = {
   variant_id: number;
@@ -37,71 +44,23 @@ export type Brand = {
   products: Product[];
 };
 
-const currency = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  maximumFractionDigits: 0,
-});
-function selectVariant(product: CatalogProduct) {
-  const active = product.product_variants
-    .filter((variant) => variant.is_active !== false)
-    .sort((first, second) => first.price - second.price);
-  return active.find((variant) => (variant.stock_quantity ?? 0) > 0) ?? active[0];
-}
+function DiscountsPoster() {
+  const tile = useRef<HTMLAnchorElement>(null);
 
-function ProductCard({ product, variant }: {
-  product: CatalogProduct;
-  variant?: Variant;
-}) {
-  const imageUrl = variant?.image_url ?? "";
-  const href = `/product/${product.slug}`;
-  const mrp = variant?.mrp_price;
-  const inStock = (variant?.stock_quantity ?? 0) > 0;
+  useEffect(() => {
+    const element = tile.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => {
+      element.style.setProperty("--discount-poster-width", `${entry.contentRect.height * 894 / 1759}px`);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <article data-reveal="pending" data-reveal-stagger="product" className="catalog-card group flex min-w-0 shrink-0 snap-start flex-col rounded-2xl border border-neutral-200 bg-white p-2 shadow-sm transition-shadow hover:shadow-md focus-within:border-orange-300">
-      <Link href={href} aria-label={product.product_name} className="block h-28 overflow-hidden rounded-xl bg-[#FDF1E9] p-2 sm:h-32">
-        {imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={imageUrl} alt="" className="h-full w-full object-contain motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" loading="lazy" />
-        ) : (
-          <span aria-hidden="true" className="flex h-full w-full items-center justify-center rounded-xl bg-orange-50 text-xs font-medium text-orange-800">Image not added</span>
-        )}
-      </Link>
-      <div className="flex grow flex-col pt-2">
-        <h3 className="line-clamp-2 text-sm font-semibold leading-tight sm:text-base">
-          <Link href={href} className="hover:underline">{product.product_name}</Link>
-        </h3>
-        {variant && <p className="mt-1 text-xs text-neutral-600">
-          {variant.ram_gb} GB RAM · {variant.storage_gb} GB
-        </p>}
-        <div className="mt-auto pt-1">
-          {variant && mrp != null && mrp > variant.price && <p className="text-xs text-neutral-600 line-through">{currency.format(mrp)}</p>}
-          {variant && mrp != null && mrp > variant.price && (
-            <span className="my-0.5 inline-flex h-[21px] w-[94px] items-center justify-center whitespace-nowrap rounded-[10px] border border-[#F26921] bg-white text-xs font-semibold text-[#F26921]">
-              Arudra&apos;s price
-            </span>)}
-          <p className="text-lg font-bold leading-tight tracking-tight tabular-nums text-[black] sm:text-2xl">{variant ? currency.format(variant.price) : "Unavailable"}</p>
-          {variant && mrp != null && mrp > variant.price && (
-            <p className="text-xs font-semibold text-green-800">Save {currency.format(mrp - variant.price)}</p>
-          )}
-          {variant && inStock && <AddToCartButton
-            item={{
-              variantId: variant.variant_id,
-              productId: product.product_id,
-              productName: product.product_name,
-              brandName: product.brand_name,
-              imageUrl,
-              ramGb: variant.ram_gb,
-              storageGb: variant.storage_gb,
-              price: variant.price,
-              mrpPrice: mrp ?? variant.price,
-            }}
-            className="mt-1.5 w-full"
-          />}
-        </div>
-      </div>
-    </article>
+    <Link ref={tile} href="/top-discounts" aria-label="Browse all Arudra Top Discounts" className="catalog-discounts-poster">
+      <Image src="/promotions/top.png" alt="" fill loading="eager" sizes="180px" className="object-contain" />
+    </Link>
   );
 }
 
@@ -110,93 +69,61 @@ export function AllMobiles({ brands, loading, selectedBrand }: {
   loading: boolean;
   selectedBrand: Brand | null;
 }) {
-  const params = useSearchParams();
-  const query = (params.get("q") ?? "").trim();
-  const { brand: brandId, ram, storage, minPrice, maxPrice, stock: inStock, sort } = readCatalogFilters(params);
-  const matchesVariant = (variant: Variant) =>
-    variant.is_active !== false &&
-    (!ram || variant.ram_gb === Number(ram)) &&
-    (!storage || variant.storage_gb === Number(storage)) &&
-    (!minPrice || variant.price >= minPrice) &&
-    (!maxPrice || variant.price <= maxPrice) &&
-    (!inStock || (variant.stock_quantity ?? 0) > 0);
-  const discount = (variant?: Variant) =>
-    variant?.mrp_price && variant.mrp_price > variant.price
-      ? (variant.mrp_price - variant.price) / variant.mrp_price : 0;
-  const products = brands.flatMap((brand) => brand.products
-    .filter((product) => product.is_active !== false)
-    .map((product) => ({ ...product, brand_name: brand.brand_name, brandId: brand.brand_id, variant: selectVariant({ ...product, brand_name: brand.brand_name }) })));
-  const discounted = products.flatMap((product) => {
-    const variant = product.product_variants
-      .filter((item) => item.is_active !== false && discount(item) > 0)
-      .sort((a, b) => discount(b) - discount(a))[0];
-
-    return variant ? [{ ...product, variant }] : [];
-  }).sort((a, b) => discount(b.variant) - discount(a.variant));
-  const needsVariant = Boolean(ram || storage || minPrice || maxPrice || inStock || sort === "discount");
-  const visible = products
-    .filter((product) => (!selectedBrand || product.brandId === selectedBrand.brand_id)
-      && (!brandId || product.brandId === Number(brandId))
-      && query.toLowerCase().split(/\s+/).every((word) => `${product.brand_name} ${product.product_name}`.toLowerCase().includes(word)))
-    .flatMap((product) => {
-      if (!needsVariant) return [product];
-      const variants = product.product_variants.filter(matchesVariant);
-      if (!variants.length) return [];
-      const variant = sort === "discount"
-        ? variants.sort((a, b) => discount(b) - discount(a))[0]
-        : selectVariant({ ...product, product_variants: variants });
-      return [{ ...product, variant }];
-    });
-  if (sort === "low") visible.sort((a, b) => (a.variant?.price ?? Infinity) - (b.variant?.price ?? Infinity));
-  if (sort === "high") visible.sort((a, b) => (b.variant?.price ?? -Infinity) - (a.variant?.price ?? -Infinity));
-  if (sort === "discount") visible.sort((a, b) => discount(b.variant) - discount(a.variant));
-
-  const variants = products.flatMap((product) => product.product_variants.filter((variant) => variant.is_active !== false));
-  const ramOptions = [...new Set(variants.map((variant) => variant.ram_gb))].sort((a, b) => a - b);
-  const storageOptions = [...new Set(variants.map((variant) => variant.storage_gb))].sort((a, b) => a - b);
+  const products = useMobileProducts(brands);
+  const sections = useMemo(() => {
+    const available = products.filter((product) => product.variant);
+    const brandIs = (product: CatalogProduct, name: string) => product.brand_name.trim().toLowerCase() === name;
+    return [
+      { id: "iphones", title: "iPhones", products: available.filter((p) =>
+        brandIs(p, "apple") && (/\biphone\b/i.test(p.product_name) || /(^|-)iphone(-|$)/i.test(p.slug))),
+        empty: "No iPhones are available right now." },
+      { id: "international-products", title: "International Products", products: [],
+        empty: "No international products are listed yet." },
+      { id: "samsung", title: "Samsung", products: available.filter((p) => brandIs(p, "samsung")),
+        empty: "No Samsung phones are available right now." },
+      { id: "second-hand-phones", title: "Second Hand Phones", products: [],
+        empty: "No second-hand phones are listed yet." },
+      { id: "xiaomi", title: "Xiaomi", products: available.filter((p) => brandIs(p, "xiaomi")),
+        empty: "No Xiaomi phones are available right now." },
+      { id: "nothing", title: "Nothing", products: available.filter((p) => brandIs(p, "nothing")),
+        empty: "No Nothing phones are available right now." },
+    ];
+  }, [products]);
+  const discounted = selectDiscountedMobiles(brands);
+  const discountsRail = useDiscountScrollReveal(discounted.length);
   return (
     <>
-      <section id="top-discounts" className="mt-6 min-w-0">
-        <h2 data-reveal="pending" className="mb-3 text-xl font-bold tracking-tight">ARUDRA Top Discounts</h2>
-        <div role="region" tabIndex={0} aria-label="Discounted mobiles" className="catalog-scroll catalog-discounts">
-          <div data-reveal="pending" data-reveal-delay="section" className="relative min-h-40 w-[var(--catalog-card-width)] shrink-0 snap-start overflow-hidden rounded-xl">
-            <Image src="/promotions/top.png" alt="Arudra’s Top Discounts" fill sizes="(max-width: 640px) 165px, 230px" className="object-fill" />
-          </div>
-          {discounted.length > 0 ? (
-            discounted.map((product) => <ProductCard key={product.product_id} product={product} variant={product.variant} />)
-          ) : <p className="p-4 text-sm text-neutral-600">{loading ? "Loading offers…" : "No discounted mobiles right now."}</p>}
-        </div>
-      </section>
-      <section className="mt-6 min-w-0" aria-labelledby="prize-wheel-title">
-        {/* <h2 id="prize-wheel-title" className="mb-3 text-xl font-bold tracking-tight">Prize Wheel</h2> */}
-        <div className="mx-auto w-full max-w-[360px]">
-          <div className="relative z-10 -translate-y-[2%]">
-            <Image src="/promotions/prize-wheel.png" alt="Arudra prize wheel" width={768} height={768} sizes="(max-width: 392px) 100vw, 360px" className="h-auto w-full" />
-            <Image src="/promotions/wheel-pointer.png" alt="" width={768} height={768} sizes="60px" className="absolute bottom-[-2%] left-1/2 w-[15%] -translate-x-1/2" />
-          </div>
-          <Image src="/promotions/wheel-stand.png" alt="" width={2172} height={724} sizes="280px" className="relative mx-auto -mt-[7%] h-auto w-4/5" />
-        </div>
-      </section>
-      <section id="brand-mobiles" className="mt-6 min-w-0">
-        <CatalogFilters
-          heading={<div>
-            <h2 data-reveal="pending" className="text-xl font-bold tracking-tight">All Mobiles</h2>
-            {(query || selectedBrand) && <p className="mt-1 text-sm text-stone-600">{query ? "Results for “" + query + "”" : selectedBrand?.brand_name}</p>}
-          </div>}
-          brands={brands}
-          ramOptions={ramOptions}
-          storageOptions={storageOptions}
-        />
-        {visible.length > 0 ? (
-          <div className="catalog-frame">
-          {[0, 1].map((rowIndex) => (
-            <div key={rowIndex} role="region" tabIndex={0} aria-label={`Mobiles row ${rowIndex + 1}`} className="catalog-scroll catalog-discounts">
-              {visible.filter((_, index) => index % 2 === rowIndex).map((product) => <ProductCard key={product.product_id} product={product} variant={product.variant} />)}
+      <section id="top-discounts" aria-labelledby="top-discounts-title" className="discounts-section mt-6 min-w-0">
+        <h2 id="top-discounts-title" data-reveal="pending" className="discounts-heading text-xl font-bold tracking-tight">
+          ARUDRA Top Discounts
+        </h2>
+        <div ref={discountsRail} className="discounts-product-rail">
+          <div className="discounts-reveal-stage">
+            <div className="catalog-scroll discounts-product-row" role="region" tabIndex={0} aria-label="Discounted mobiles row 1">
+              <DiscountsPoster />
+              {discounted.filter((_, index) => index % 2 === 1).map(({ product, variant }) => (
+                <ProductCard key={product.product_id} product={product} variant={variant} discounted />
+              ))}
             </div>
-          ))}
           </div>
-        ) : <p className="p-4 text-sm text-neutral-600">{loading ? "Loading mobiles…" : "No mobiles match. Try clearing your filters."}</p>}
+          {discounted.length > 0 && (
+            <div className="discounts-reveal-stage">
+              <div className="catalog-scroll discounts-product-row" role="region" tabIndex={0} aria-label="Discounted mobiles row 2">
+                {discounted.filter((_, index) => index % 2 === 0).map(({ product, variant }) => (
+                  <ProductCard key={product.product_id} product={product} variant={variant} discounted />
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+        {!discounted.length && <p className="text-sm text-neutral-600">{loading ? "Loading offers…" : "No discounted mobiles right now."}</p>}
+        <SeeMoreLink href="/top-discounts" />
       </section>
+      <PrizeWheel />
+      {sections.map((section) => <HorizontalProductSection key={section.id} {...section} loading={loading} />)}
+      <MobileCatalog brands={brands} products={products} loading={loading} selectedBrand={selectedBrand} />
+      <HorizontalProductSection id="special-gadgets" title="Special Gadgets" products={[]} loading={loading}
+        empty="No gadgets or accessories are listed yet." />
     </>
   );
 }

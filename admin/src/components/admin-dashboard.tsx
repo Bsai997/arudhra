@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   useAdminArea,
   type AdminBanner,
@@ -13,6 +12,14 @@ import {
 } from "@/components/admin-area-provider";
 import { matchesCatalogSearch } from "@/lib/catalog-search";
 import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
+
+import { AdminHeader } from "./admin-header";
+import { AdminHero } from "./admin-hero";
+import { PrizeWheel } from "./prize-wheel";
+import { AdminFooter } from "./admin-footer";
+import { AdminCommunity, DiscountsPoster, ProductRail, ProductSection, SeeMore } from "./admin-home-sections";
+import { AdminProductCard, defaultVariant, discountRate, money, type ManagedProduct } from "./admin-product-card";
+import "./admin-home.css";
 
 type Banner = AdminBanner;
 type Product = AdminProduct;
@@ -50,12 +57,6 @@ const emptyDraft: ProductDraft = {
 };
 const fieldClass =
   "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100";
-const money = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  maximumFractionDigits: 0,
-});
-
 function slugify(value: string) {
   return value
     .toLowerCase()
@@ -64,7 +65,100 @@ function slugify(value: string) {
     .replace(/^-|-$/g, "");
 }
 
-export function AdminDashboard() {
+function useDiscountScrollHint(hasProducts: boolean) {
+  const railRef = useRef<HTMLDivElement>(null);
+  const hintUsed = useRef(false);
+
+  useEffect(() => {
+    const element = railRef.current;
+    if (!element || !hasProducts || hintUsed.current) return;
+    const rail = element;
+
+    const canAnimate = window.matchMedia("(max-width: 767px) and (prefers-reduced-motion: no-preference)");
+    let initialOffset = 0;
+    let inView = false;
+    let frame: number | undefined;
+
+    function stop() {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      frame = undefined;
+      rail.classList.remove("catalog-scroll-hint");
+    }
+
+    function cancelForInteraction() {
+      hintUsed.current = true;
+      stop();
+    }
+
+    function startIfReady() {
+      if (hintUsed.current || !inView || !canAnimate.matches) return;
+      const start = rail.scrollLeft;
+      const distance = Math.min(84, rail.scrollWidth - rail.clientWidth - start);
+      if (distance < 1) return;
+      // The first snap point can sit a few pixels into the rail padding.
+      const leadingPadding = Number.parseFloat(getComputedStyle(rail).paddingInlineStart);
+      if (Math.abs(start) > leadingPadding + 1) {
+        hintUsed.current = true;
+        return;
+      }
+
+      hintUsed.current = true;
+      initialOffset = start;
+      rail.classList.add("catalog-scroll-hint");
+      let startedAt: number | undefined;
+
+      function tick(now: number) {
+        startedAt ??= now;
+        const progress = Math.min((now - startedAt) / 1250, 1);
+        // Ease out and back in one continuous movement.
+        const offset = distance * Math.sin(Math.PI * progress) ** 2;
+        rail.scrollTo({ left: start + offset, behavior: "instant" });
+        if (progress < 1) frame = requestAnimationFrame(tick);
+        else stop();
+      }
+
+      frame = requestAnimationFrame(tick);
+    }
+
+    const visibility = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting && entry.intersectionRatio >= 0.15;
+      startIfReady();
+    }, { threshold: 0.15 });
+    const size = new ResizeObserver(startIfReady);
+    const updatePreference = () => {
+      if (!canAnimate.matches) {
+        if (frame !== undefined) rail.scrollTo({ left: initialOffset, behavior: "instant" });
+        stop();
+      } else startIfReady();
+    };
+    const interactionEvents = ["pointerdown", "keydown", "focusin"] as const;
+    const cancelForHorizontalWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.shiftKey) {
+        cancelForInteraction();
+      }
+    };
+
+    visibility.observe(rail);
+    size.observe(rail);
+    canAnimate.addEventListener("change", updatePreference);
+    rail.addEventListener("wheel", cancelForHorizontalWheel, { passive: true });
+    interactionEvents.forEach((event) => rail.addEventListener(event, cancelForInteraction, { passive: true }));
+
+    return () => {
+      stop();
+      visibility.disconnect();
+      size.disconnect();
+      canAnimate.removeEventListener("change", updatePreference);
+      rail.removeEventListener("wheel", cancelForHorizontalWheel);
+      interactionEvents.forEach((event) => rail.removeEventListener(event, cancelForInteraction));
+    };
+  }, [hasProducts]);
+
+  return railRef;
+}
+
+export function AdminDashboard({ mode = "home" }: { mode?: "home" | "catalog" | "discounts" }) {
+  const params = useSearchParams();
   const router = useRouter();
   const { access, accessNotice, currentUser, loadCatalog, loadBanners } = useAdminArea();
   const [catalog, setCatalog] = useState<Catalog>({ brands: [], products: [], variants: [] });
@@ -73,19 +167,17 @@ export function AdminDashboard() {
   const [loadingData, setLoadingData] = useState(true);
   const [saving, setSaving] = useState(false);
   const [search, setSearch] = useState("");
-  const [activeBannerIndex, setActiveBannerIndex] = useState(0);
   const [bannerModal, setBannerModal] = useState(false);
   const [editingBanner, setEditingBanner] = useState<Banner | null>(null);
   const [productModal, setProductModal] = useState(false);
   const [draft, setDraft] = useState<ProductDraft>(emptyDraft);
-  const productListRef = useRef<HTMLDivElement>(null);
 
   const loadData = useCallback(async (options: LoadDataOptions = {}) => {
     setLoadingData(true);
     try {
       const [catalogData, bannerData] = await Promise.all([
         loadCatalog(options.refreshCatalog),
-        loadBanners(options.refreshBanners),
+        mode === "home" ? loadBanners(options.refreshBanners) : Promise.resolve([]),
       ]);
       setCatalog(catalogData);
       setBanners(bannerData);
@@ -96,7 +188,7 @@ export function AdminDashboard() {
     } finally {
       setLoadingData(false);
     }
-  }, [loadBanners, loadCatalog]);
+  }, [loadBanners, loadCatalog, mode]);
 
   useEffect(() => {
     if (access !== "ready") return;
@@ -112,16 +204,16 @@ export function AdminDashboard() {
     const brandNames = new Map(catalog.brands.map((brand) => [brand.brand_id, brand.brand_name]));
     const variantsByProduct = new Map<number, Variant[]>();
     for (const variant of catalog.variants) {
-      if (!variant.is_active) continue;
+      if (mode !== "catalog" && variant.is_active === false) continue;
       const variants = variantsByProduct.get(variant.product_id) ?? [];
       variants.push(variant);
       variantsByProduct.set(variant.product_id, variants);
     }
 
     return catalog.products.flatMap((product) => {
-      if (!product.is_active) return [];
-      const variants = variantsByProduct.get(product.product_id);
-      if (!variants?.length) return [];
+      if (mode !== "catalog" && product.is_active === false) return [];
+      const variants = variantsByProduct.get(product.product_id) ?? [];
+      if (mode !== "catalog" && !variants.length) return [];
       variants.sort((first, second) => first.price - second.price);
       return [{
         ...product,
@@ -129,7 +221,7 @@ export function AdminDashboard() {
         variants,
       }];
     });
-  }, [catalog]);
+  }, [catalog, mode]);
   const visibleProducts = useMemo(() => {
     return productsWithVariants.filter((product) =>
       matchesCatalogSearch(
@@ -157,18 +249,6 @@ export function AdminDashboard() {
     event.preventDefault();
     document.getElementById("brand-mobiles")?.scrollIntoView({ behavior: "smooth" });
   }
-
-  useEffect(() => {
-    if (productListRef.current) productListRef.current.scrollLeft = 0;
-  }, [search, visibleProducts.length]);
-
-  useEffect(() => {
-    if (activeBanners.length < 2) return;
-    const timer = window.setInterval(() => {
-      setActiveBannerIndex((index) => (index + 1) % activeBanners.length);
-    }, 5000);
-    return () => window.clearInterval(timer);
-  }, [activeBanners.length]);
 
   async function signOut() {
     const supabase = createBrowserSupabaseClient();
@@ -223,7 +303,6 @@ export function AdminDashboard() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to remove banner.");
       await loadData({ refreshBanners: true });
-      setActiveBannerIndex(0);
       setNotice("Banner removed.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Unable to remove banner.");
@@ -249,7 +328,6 @@ export function AdminDashboard() {
       setBannerModal(false);
       setEditingBanner(null);
       await loadData({ refreshBanners: true });
-      setActiveBannerIndex(0);
       setNotice(editingBanner ? "Banner updated." : "Banner added to the storefront.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Unable to save banner.");
@@ -297,6 +375,60 @@ export function AdminDashboard() {
     }
   }
 
+  const selectedBrand = params.get("brand") ?? "";
+  const [ram, setRam] = useState("");
+  const [storage, setStorage] = useState("");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [stock, setStock] = useState(false);
+  const [sort, setSort] = useState("");
+
+  const eligible = productsWithVariants.flatMap((product) => {
+    const variants = product.variants.filter((variant) => variant.is_active !== false && discountRate(variant) > 0)
+      .sort((a, b) => discountRate(b) - discountRate(a));
+    return product.is_active !== false && variants.length ? [{ product, variant: variants[0] }] : [];
+  }).sort((a, b) => discountRate(b.variant) - discountRate(a.variant));
+
+  const discountRail = useDiscountScrollHint(mode === "home" && eligible.length > 0);
+  const source = mode === "discounts" ? eligible.map(({ product }) => product) : visibleProducts;
+  const matching = source.flatMap((product) => {
+    if (selectedBrand && String(product.brand_id) !== selectedBrand) return [];
+    if (mode === "discounts" && !matchesCatalogSearch([product.brandName, product.product_name, product.slug], search)) return [];
+    const variants = product.variants.filter((variant) => (!ram || String(variant.ram_gb) === ram)
+      && (!storage || String(variant.storage_gb) === storage)
+      && (!minPrice || variant.price >= Number(minPrice)) && (!maxPrice || variant.price <= Number(maxPrice))
+      && (!stock || (variant.is_active && variant.stock_quantity > 0))
+      && (mode !== "discounts" || (variant.is_active && discountRate(variant) > 0)));
+    if (!variants.length && (product.variants.length || ram || storage || minPrice || maxPrice || stock)) return [];
+    const variant = sort === "discount" || mode === "discounts"
+      ? [...variants].sort((a, b) => discountRate(b) - discountRate(a))[0]
+      : defaultVariant({ ...product, variants });
+    return [{ product, variant }];
+  });
+  if (sort === "low") matching.sort((a, b) => (a.variant?.price ?? Infinity) - (b.variant?.price ?? Infinity));
+  if (sort === "high") matching.sort((a, b) => (b.variant?.price ?? -Infinity) - (a.variant?.price ?? -Infinity));
+  if (sort === "discount") matching.sort((a, b) => (b.variant ? discountRate(b.variant) : 0) - (a.variant ? discountRate(a.variant) : 0));
+
+  const productCard = (product: ManagedProduct, variant = defaultVariant(product)) =>
+    <AdminProductCard key={product.product_id} product={product} variant={variant} onEdit={openEdit} onAddVariant={openNewVariant} />;
+  const mobileSections = [
+    { title: "iPhones", products: productsWithVariants.filter((p) => p.brandName.trim().toLowerCase() === "apple"
+      && (/\biphone\b/i.test(p.product_name) || /(^|-)iphone(-|$)/i.test(p.slug))), empty: "No iPhones are available right now." },
+    { title: "International Products", products: [], empty: "No international products are listed yet." },
+    { title: "Samsung", products: productsWithVariants.filter((p) => p.brandName.trim().toLowerCase() === "samsung"), empty: "No Samsung phones are available right now." },
+    { title: "Second Hand Phones", products: [], empty: "No second-hand phones are listed yet." },
+    { title: "Xiaomi", products: productsWithVariants.filter((p) => p.brandName.trim().toLowerCase() === "xiaomi"), empty: "No Xiaomi phones are available right now." },
+    { title: "Nothing", products: productsWithVariants.filter((p) => p.brandName.trim().toLowerCase() === "nothing"), empty: "No Nothing phones are available right now." },
+  ];
+
+  function setBrand(id: string, scroll = false) {
+    const url = new URL(window.location.href);
+    if (id) url.searchParams.set("brand", id);
+    else url.searchParams.delete("brand");
+    window.history.replaceState(null, "", url);
+    if (scroll) document.getElementById("brand-mobiles")?.scrollIntoView();
+  }
+
   if (access !== "ready") {
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-100 px-5">
@@ -323,67 +455,9 @@ export function AdminDashboard() {
     );
   }
 
-  const activeBanner = activeBanners.length
-    ? activeBanners[activeBannerIndex % activeBanners.length]
-    : null;
-
   return (
-    <main className="min-h-screen bg-[#fcfaf7] text-stone-950">
-      <header className="sticky top-0 z-30 border-b border-orange-200 bg-[#fff3e9] shadow-sm">
-        <div className="mx-auto flex min-h-[68px] max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-8">
-          <Link href="/dashboard" className="flex shrink-0 items-center gap-2 font-bold tracking-tight">
-            <Image src="/promotions/favicon.ico" width={30} height={30} alt="" />
-            <span>Arudra Mobiles</span>
-          </Link>
-          <form onSubmit={submitSearch} role="search" className="hidden min-w-0 max-w-[470px] flex-1 items-center gap-2 rounded-full border border-stone-200 bg-stone-50 px-4 py-2 sm:flex">
-            <input
-              type="search"
-              aria-label="Search mobiles"
-              placeholder="Search in Arudra Mobiles"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              className="w-full bg-transparent text-sm outline-none placeholder:text-stone-400"
-            />
-            {search && (
-              <button type="button" aria-label="Clear search" onClick={() => setSearch("")} className="text-lg leading-none text-stone-500">×</button>
-            )}
-            <button type="submit" aria-label="Search" className="text-lg text-stone-500">⌕</button>
-          </form>
-          <div className="flex shrink-0 items-center gap-3 sm:gap-5">
-            <span className="hidden max-w-44 truncate text-xs text-stone-500 lg:block">{currentUser}</span>
-            <button
-              type="button"
-              onClick={signOut}
-              className="rounded-full border border-orange-300 bg-white px-3 py-2 text-xs font-semibold text-[#713112] hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-orange-800"
-            >
-              Sign out
-            </button>
-          </div>
-        </div>
-        <form onSubmit={submitSearch} role="search" className="mx-4 mb-2 flex items-center gap-2 rounded-full border border-stone-200 bg-stone-50 px-4 py-2 sm:hidden">
-          <input
-            type="search"
-            aria-label="Search mobiles"
-            placeholder="Search in Arudra Mobiles"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            className="w-full bg-transparent text-sm outline-none placeholder:text-stone-400"
-          />
-          {search && (
-            <button type="button" aria-label="Clear search" onClick={() => setSearch("")} className="text-lg leading-none text-stone-500">×</button>
-          )}
-          <button type="submit" aria-label="Search" className="text-lg text-stone-500">⌕</button>
-        </form>
-        <nav aria-label="Admin navigation" className="mx-auto flex max-w-7xl items-center justify-between gap-4 overflow-x-auto border-t border-stone-100 px-4 py-3 text-xs text-stone-700 sm:px-8 sm:text-sm">
-          <a href="#home" className="whitespace-nowrap hover:text-orange-700">Home</a>
-          <a href="#brand-mobiles" className="whitespace-nowrap hover:text-orange-700">All Mobiles</a>
-          <a href="#brand-mobiles" className="whitespace-nowrap hover:text-orange-700">Latest Launches</a>
-          <a href="#deals" className="whitespace-nowrap hover:text-orange-700">Trending Deals</a>
-          <a href="#brand-mobiles" className="whitespace-nowrap hover:text-orange-700">Best Offers</a>
-          <a href="#about" className="whitespace-nowrap hover:text-orange-700">About Us</a>
-          <a href="#contact" className="whitespace-nowrap hover:text-orange-700">Contact Us</a>
-        </nav>
-      </header>
+    <main className="admin-mirror min-h-screen text-stone-950">
+      <AdminHeader search={search} onSearch={submitSearch} onSearchChange={setSearch} email={currentUser} onSignOut={signOut} detail={mode !== "home"} />
 
       {notice && (
         <div role="status" className="fixed right-4 top-4 z-50 flex max-w-lg items-center justify-between gap-4 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-950 shadow-lg">
@@ -393,218 +467,135 @@ export function AdminDashboard() {
       )}
 
       <div id="home" className="mx-auto max-w-7xl space-y-3 px-4 pb-8 pt-3 sm:space-y-4 sm:px-8">
-        <section aria-label="Store promotions" className="relative overflow-hidden rounded-[24px] border-[3px] border-[#ffdf00] bg-orange-50">
-          {activeBanner ? (
-            <div className="relative aspect-[2/1]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={activeBanner.image_url} alt={activeBanner.alt_text} className="h-full w-full object-contain" />
+        {mode === "home" && <>
+          <AdminHero key={activeBanners.map((banner) => banner.banner_id).join(",")} banners={activeBanners} loading={loadingData} controls={(banner) => <>
+            {banner && <>
+              <button type="button" className="bg-white text-orange-800 shadow" onClick={() => { setEditingBanner(banner); setBannerModal(true); }}>Edit banner</button>
+              <button type="button" className="bg-white text-red-700 shadow" onClick={() => void deleteBanner(banner)}>Remove</button>
+            </>}
+            <button type="button" className="bg-[#F26921] text-white shadow" onClick={() => { setEditingBanner(null); setBannerModal(true); }}>+ Add banner</button>
+          </>} />
+          <section id="top-discounts" className="mt-6 min-w-0" aria-labelledby="admin-discounts-title">
+            <h2 id="admin-discounts-title" className="mb-3 text-xl font-bold tracking-tight">ARUDRA Top Discounts</h2>
+            <div className="admin-discounts-rows">
+              <ProductRail railRef={discountRail} label="Discounted mobiles row 1"><DiscountsPoster />
+                {eligible.filter((_, index) => index % 2 === 1).map(({ product, variant }) => productCard(product, variant))}
+              </ProductRail>
+              {eligible.length > 0 && <ProductRail label="Discounted mobiles row 2">
+                {eligible.filter((_, index) => index % 2 === 0).map(({ product, variant }) => productCard(product, variant))}
+              </ProductRail>}
             </div>
-          ) : (
-            <div className="flex aspect-[2/1] items-center justify-center text-sm text-stone-500">
-              {loadingData ? "Loading promotions…" : "No promotions available yet."}
-            </div>
-          )}
-          <div className="absolute right-3 top-3 flex flex-wrap justify-end gap-2">
-            {activeBanner && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => { setEditingBanner(activeBanner); setBannerModal(true); }}
-                  className="rounded-full bg-white/95 px-3 py-2 text-xs font-bold text-orange-800 shadow-md hover:bg-white"
-                >
-                  Edit banner
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void deleteBanner(activeBanner)}
-                  className="rounded-full bg-white/95 px-3 py-2 text-xs font-bold text-red-700 shadow-md hover:bg-white"
-                >
-                  Remove
-                </button>
-              </>
-            )}
-            <button
-              type="button"
-              onClick={() => { setEditingBanner(null); setBannerModal(true); }}
-              className="rounded-full bg-[#F26921] px-3 py-2 text-xs font-bold text-white shadow-md hover:bg-[#DE5E1C]"
-            >
-              + Add banner
-            </button>
+            {!eligible.length && <p className="text-sm text-neutral-600">{loadingData ? "Loading offers…" : "No discounted mobiles right now."}</p>}
+            <SeeMore href="/dashboard/top-discounts" />
+          </section>
+          <PrizeWheel />
+          {mobileSections.map(({ title, products, empty }) => <ProductSection key={title} title={title} count={products.length} loading={loadingData} empty={empty}>
+            {products.map((product) => productCard(product))}
+          </ProductSection>)}
+        </>}
+        <section id="brand-mobiles" className="mt-6 min-w-0">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            {mode === "home"
+              ? <h2 className="text-xl font-bold tracking-tight">All Mobiles</h2>
+              : <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{mode === "discounts" ? "ARUDRA Top Discounts" : "All Mobiles"}</h1>}
+            <button type="button" className="admin-primary" onClick={openNewProduct}>+ Add Mobile</button>
           </div>
-          {activeBanners.length > 1 && (
-            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
-              {activeBanners.map((banner, index) => (
-                <button
-                  key={banner.banner_id}
-                  type="button"
-                  aria-label={`Show banner ${index + 1}`}
-                  aria-current={index === activeBannerIndex}
-                  onClick={() => setActiveBannerIndex(index)}
-                  className={`h-2.5 rounded-full transition-all ${index === activeBannerIndex ? "w-7 bg-[#F26921]" : "w-2.5 bg-stone-400/70"}`}
-                />
-              ))}
+          <details className="admin-filter-panel">
+            <summary>Filters</summary>
+            <div className="admin-filter-grid">
+              <label>Brand<select value={selectedBrand} onChange={(e) => setBrand(e.target.value)}><option value="">All brands</option>{catalog.brands.map((brand) => <option key={brand.brand_id} value={brand.brand_id}>{brand.brand_name}</option>)}</select></label>
+              <label>RAM<select value={ram} onChange={(e) => setRam(e.target.value)}><option value="">Any RAM</option>{[...new Set(catalog.variants.map((v) => v.ram_gb))].sort((a,b) => a-b).map((value) => <option key={value} value={value}>{value} GB</option>)}</select></label>
+              <label>Storage<select value={storage} onChange={(e) => setStorage(e.target.value)}><option value="">Any storage</option>{[...new Set(catalog.variants.map((v) => v.storage_gb))].sort((a,b) => a-b).map((value) => <option key={value} value={value}>{value} GB</option>)}</select></label>
+              <label>Minimum price<input type="number" min="0" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} /></label>
+              <label>Maximum price<input type="number" min="0" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} /></label>
+              <label>Sort by<select value={sort} onChange={(e) => setSort(e.target.value)}><option value="">Default</option><option value="low">Price low to high</option><option value="high">Price high to low</option><option value="discount">Highest discount</option></select></label>
+              <label><input type="checkbox" checked={stock} onChange={(e) => setStock(e.target.checked)} /> In stock only</label>
+              <button type="button" className="admin-outline" onClick={() => { setBrand(""); setRam(""); setStorage(""); setMinPrice(""); setMaxPrice(""); setStock(false); setSort(""); }}>Clear all</button>
             </div>
-          )}
+          </details>
+          <p role="status" className="mb-3 text-sm text-neutral-600">{loadingData ? "Loading mobiles…" : `${matching.length} matching ${matching.length === 1 ? "mobile" : "mobiles"}`}</p>
+          {matching.length ? mode === "home" ? (
+            <div className="admin-discounts-rows">
+              {[0, 1].map((row) => <ProductRail key={row} label={`Mobiles row ${row + 1}`}>
+                {matching.filter((_, index) => index % 2 === row).map(({ product, variant }) => productCard(product, variant))}
+              </ProductRail>)}
+            </div>
+          ) : <div className="admin-card-grid">{matching.map(({ product, variant }) => productCard(product, variant))}</div>
+            : !loadingData && <p className="text-sm text-neutral-600">No mobiles match your filters.</p>}
+          {mode === "home" && <SeeMore href={selectedBrand ? "/dashboard/all-mobiles?brand=" + encodeURIComponent(selectedBrand) : "/dashboard/all-mobiles"} />}
         </section>
-
-        <section id="deals" aria-label="Mega offers" className="grid grid-cols-[min(26%,15rem)_minmax(0,1fr)] gap-2 sm:gap-3">
-          <Image
-            src="/promotions/accessories-bundle.png"
-            alt="Arudra Mega Offers"
-            width={654}
-            height={644}
-            className="h-auto w-full self-center"
-          />
-          <div className="flex min-h-36 flex-col overflow-hidden rounded-2xl border-2 border-[#ffdd00] bg-orange-50/40 sm:flex-row">
-            {featuredProduct ? (
-              <article className="relative flex min-w-0 flex-1 flex-row-reverse items-center gap-2 p-2.5 sm:gap-4 sm:p-4">
-                <button
-                  type="button"
-                  onClick={() => openEdit(featuredProduct, featuredProduct.variants[0])}
-                  className="absolute right-2 top-2 z-10 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-orange-800 shadow"
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => router.push(`/dashboard/products/${encodeURIComponent(featuredProduct.slug)}`)}
-                  aria-label={`View ${featuredProduct.product_name} details`}
-                  className="block h-28 w-[42%] shrink-0 sm:h-40 lg:h-48"
-                >
-                  {featuredProduct.variants[0].image_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={featuredProduct.variants[0].image_url} alt={featuredProduct.product_name} className="h-full w-full object-contain" />
-                  ) : <span className="flex h-full items-center justify-center text-xs text-stone-500">Image not added</span>}
-                </button>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-stone-600">{featuredProduct.brandName}</p>
-                  <h2 className="mt-1 font-bold">
-                    <button type="button" onClick={() => router.push(`/dashboard/products/${encodeURIComponent(featuredProduct.slug)}`)} className="text-left hover:underline">
-                      {featuredProduct.product_name}
-                    </button>
-                  </h2>
-                  <p className="mt-1 text-xs text-stone-600">
-                    {featuredProduct.variants[0].color} · {featuredProduct.variants[0].ram_gb} GB RAM · {featuredProduct.variants[0].storage_gb} GB
-                  </p>
-                  <span className="my-1 inline-flex rounded-full border border-[#F26921] px-2 py-0.5 text-[10px] font-semibold text-[#F26921]">Arudra&apos;s price</span>
-                  <p className="text-lg font-bold tabular-nums sm:text-2xl">{money.format(featuredProduct.variants[0].price)}</p>
+        {mode === "home" && <>
+          <ProductSection title="Special Gadgets" count={0} loading={loadingData} empty="No gadgets or accessories are listed yet." />
+          <AdminCommunity brands={catalog.brands} loading={loadingData} selected={selectedBrand} onBrand={(id) => setBrand(id, true)} />
+          <details id="deals" className="mt-6 rounded-xl border border-orange-200 p-3">
+            <summary className="cursor-pointer font-semibold text-orange-900">Manage Mega Offers</summary>
+            <div className="mt-3">
+              <div aria-label="Mega offers" className="grid grid-cols-[min(26%,15rem)_minmax(0,1fr)] gap-2 sm:gap-3">
+            <Image
+              src="/promotions/accessories-bundle.png"
+              alt="Arudra Mega Offers"
+              width={654}
+              height={644}
+              className="h-auto w-full self-center"
+            />
+            <div className="flex min-h-36 flex-col overflow-hidden rounded-2xl border-2 border-[#ffdd00] bg-orange-50/40 sm:flex-row">
+              {featuredProduct ? (
+                <article className="relative flex min-w-0 flex-1 flex-row-reverse items-center gap-2 p-2.5 sm:gap-4 sm:p-4">
                   <button
                     type="button"
                     onClick={() => openEdit(featuredProduct, featuredProduct.variants[0])}
-                    className="mt-1 rounded-full bg-[#F26921] px-4 py-2 text-xs font-semibold text-white hover:bg-[#DE5E1C]"
+                    className="absolute right-2 top-2 z-10 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-orange-800 shadow"
                   >
-                    Edit offer mobile
+                    Edit
                   </button>
-                </div>
-              </article>
-            ) : (
-              <p className="m-auto p-4 text-sm text-stone-600">{loadingData ? "Loading featured offers…" : "Add a mobile to feature it here."}</p>
-            )}
-            <div className="flex items-center justify-center gap-3 bg-[#ff681f] px-2 py-2 sm:w-[30%] sm:shrink-0 sm:flex-col sm:gap-0 sm:rounded-l-[24%] sm:px-4">
-              <Image src="/promotions/meta-glasses.png" alt="Meta Glasses" width={388} height={134} className="h-auto w-[32%] max-w-36 sm:w-[80%]" />
-              <Image src="/promotions/speaker.png" alt="Portable speaker" width={415} height={415} className="-my-4 h-auto w-[37%] max-w-44 sm:w-full" />
-              <Image src="/promotions/adapter.png" alt="Wall charger" width={224} height={224} className="h-auto w-[19%] max-w-20 sm:w-[52%]" />
-            </div>
-          </div>
-        </section>
-
-        <section id="brand-mobiles" className="min-w-0 pt-3">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-xl font-bold tracking-tight">
-                {search ? `Results for “${search}”` : "Explore mobiles"}
-              </h2>
-              <p className="mt-1 text-xs text-stone-500">
-                {visibleProducts.length} {visibleProducts.length === 1 ? "mobile" : "mobiles"}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={openNewProduct}
-              className="rounded-full bg-[#F26921] px-4 py-2 text-sm font-semibold text-white hover:bg-[#DE5E1C]"
-            >
-              + Add mobile
-            </button>
-          </div>
-          <div className="grid min-w-0 grid-cols-[minmax(76px,min(22%,11rem))_minmax(0,1fr)] gap-2 sm:gap-4">
-            <a href="#deals" aria-label="Shop top offers" className="self-start rounded-xl focus-visible:outline-2 focus-visible:outline-orange-700">
-              <Image src="/promotions/top-discounts.png" alt="" width={560} height={960} className="h-auto w-full" />
-            </a>
-            <div className="min-w-0">
-              {visibleProducts.length ? (
-                <div ref={productListRef} role="region" aria-label="Scrollable mobile products" className="flex snap-x gap-2 overflow-x-auto px-1 pt-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-3">
-                  {visibleProducts.map((product) => {
-                    const variant =
-                      product.variants.find((item) => item.stock_quantity > 0) ??
-                      product.variants[0];
-                    return (
-                      <article key={product.product_id} className="group relative flex w-40 shrink-0 snap-start flex-col rounded-2xl border border-neutral-200 bg-white p-2 shadow-sm transition-shadow hover:shadow-md sm:w-[29%] sm:min-w-40">
-                        <div className="absolute right-2 top-2 z-10 flex gap-1">
-                          <button
-                            type="button"
-                            onClick={() => openEdit(product, variant)}
-                            className="rounded-full bg-white px-2.5 py-1.5 text-[10px] font-bold text-orange-800 shadow-md"
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={`Add variant to ${product.product_name}`}
-                            onClick={() => openNewVariant(product)}
-                            className="rounded-full bg-[#F26921] px-2 py-1.5 text-[10px] font-bold text-white shadow-md"
-                          >
-                            +
-                          </button>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => router.push(`/dashboard/products/${encodeURIComponent(product.slug)}`)}
-                          aria-label={`View ${product.product_name} details`}
-                          className="block h-28 overflow-hidden rounded-xl bg-[#FDF1E9] p-2 sm:h-36 lg:h-40"
-                        >
-                          {variant.image_url ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={variant.image_url} alt={product.product_name} className="h-full w-full object-contain motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" loading="lazy" />
-                          ) : <span className="flex h-full items-center justify-center text-xs text-orange-800">Image not added</span>}
-                        </button>
-                        <div className="flex grow flex-col pt-2">
-                          <p className="text-[10px] font-semibold uppercase tracking-wide text-orange-800">{product.brandName}</p>
-                          <h3 className="mt-1 text-sm font-semibold leading-tight sm:text-base">
-                            <button type="button" onClick={() => router.push(`/dashboard/products/${encodeURIComponent(product.slug)}`)} className="text-left hover:underline">
-                              {product.product_name}
-                            </button>
-                          </h3>
-                          <p className="mt-1 text-xs text-neutral-600">{variant.ram_gb} GB RAM · {variant.storage_gb} GB</p>
-                          <div className="mt-auto pt-2">
-                            {variant.mrp_price != null && variant.mrp_price > variant.price && <p className="text-xs text-neutral-600 line-through">{money.format(variant.mrp_price)}</p>}
-                            <span className="my-0.5 inline-flex rounded-full border border-[#F26921] px-2 py-0.5 text-[10px] font-semibold text-[#F26921]">Arudra&apos;s price</span>
-                            <p className="text-lg font-bold leading-tight tabular-nums sm:text-xl">{money.format(variant.price)}</p>
-                            {variant.stock_quantity > 0 ? (
-                              <p className="mt-1 text-xs text-green-800">In stock</p>
-                            ) : <p className="mt-1 text-xs text-stone-600">Out of stock</p>}
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
+                  <button
+                    type="button"
+                    onClick={() => router.push(`/dashboard/products/${encodeURIComponent(featuredProduct.slug)}`)}
+                    aria-label={`View ${featuredProduct.product_name} details`}
+                    className="block h-28 w-[42%] shrink-0 sm:h-40 lg:h-48"
+                  >
+                    {featuredProduct.variants[0].image_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={featuredProduct.variants[0].image_url} alt={featuredProduct.product_name} className="h-full w-full object-contain" />
+                    ) : <span className="flex h-full items-center justify-center text-xs text-stone-500">Image not added</span>}
+                  </button>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold text-stone-600">{featuredProduct.brandName}</p>
+                    <h2 className="mt-1 font-bold">
+                      <button type="button" onClick={() => router.push(`/dashboard/products/${encodeURIComponent(featuredProduct.slug)}`)} className="text-left hover:underline">
+                        {featuredProduct.product_name}
+                      </button>
+                    </h2>
+                    <p className="mt-1 text-xs text-stone-600">
+                      {featuredProduct.variants[0].color} · {featuredProduct.variants[0].ram_gb} GB RAM · {featuredProduct.variants[0].storage_gb} GB
+                    </p>
+                    <span className="my-1 inline-flex rounded-full border border-[#F26921] px-2 py-0.5 text-[10px] font-semibold text-[#F26921]">Arudra&apos;s price</span>
+                    <p className="text-lg font-bold tabular-nums sm:text-2xl">{money.format(featuredProduct.variants[0].price)}</p>
+                    <button
+                      type="button"
+                      onClick={() => openEdit(featuredProduct, featuredProduct.variants[0])}
+                      className="mt-1 rounded-full bg-[#F26921] px-4 py-2 text-xs font-semibold text-white hover:bg-[#DE5E1C]"
+                    >
+                      Edit offer mobile
+                    </button>
+                  </div>
+                </article>
               ) : (
-                <p className="rounded-xl bg-white p-5 text-sm text-stone-600">
-                  {loadingData ? "Loading mobiles…" : "No mobiles match your search."}
-                </p>
+                <p className="m-auto p-4 text-sm text-stone-600">{loadingData ? "Loading featured offers…" : "Add a mobile to feature it here."}</p>
               )}
+              <div className="flex items-center justify-center gap-3 bg-[#ff681f] px-2 py-2 sm:w-[30%] sm:shrink-0 sm:flex-col sm:gap-0 sm:rounded-l-[24%] sm:px-4">
+                <Image src="/promotions/meta-glasses.png" alt="Meta Glasses" width={388} height={134} className="h-auto w-[32%] max-w-36 sm:w-[80%]" />
+                <Image src="/promotions/speaker.png" alt="Portable speaker" width={415} height={415} className="-my-4 h-auto w-[37%] max-w-44 sm:w-full" />
+                <Image src="/promotions/adapter.png" alt="Wall charger" width={224} height={224} className="h-auto w-[19%] max-w-20 sm:w-[52%]" />
+              </div>
             </div>
           </div>
-        </section>
-
+            </div>
+          </details>
+        </>}
       </div>
 
-      <footer className="bg-[#201109] text-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-5 px-4 py-7 sm:px-8">
-          <section id="about"><h2 className="font-bold">Arudra Mobiles</h2><p className="mt-1 text-sm text-neutral-300">Mobile phones and accessories</p></section>
-          <section id="contact"><h2 className="font-bold">Store location</h2><p className="mt-1 text-sm text-neutral-300">India · 534202</p></section>
-        </div>
-      </footer>
+      <AdminFooter brands={catalog.brands} />
 
       {bannerModal && (
         <Modal title={editingBanner ? "Edit promotion" : "Add promotion"} onClose={() => { setBannerModal(false); setEditingBanner(null); }}>

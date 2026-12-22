@@ -15,7 +15,8 @@ export function StorefrontBack({ fallbackHref, className = "storefront-back" }: 
 
   const confirmation = pathname.startsWith("/order-success/");
   const checkout = pathname === "/checkout";
-  const fallback = fallbackHref ?? (confirmation ? "/my-orders" : checkout ? "/cart" : pathname === "/search" ? "/" : "/#brand-mobiles");
+  const fallback = fallbackHref ?? (confirmation ? "/my-orders" : checkout ? "/cart" : pathname === "/search" ? "/"
+    : pathname === "/top-discounts" ? "/#top-discounts" : "/#brand-mobiles");
 
   return (
     <Link href={fallback} replace className={className} aria-label="Back" title="Back"
@@ -27,7 +28,7 @@ export function StorefrontBack({ fallbackHref, className = "storefront-back" }: 
         const previous = navigation?.entries().find((entry) => entry.index === index - 1);
         if (!previous?.url) return;
         const url = new URL(previous.url);
-        if (url.origin !== window.location.origin || !/^\/(?:$|(?:cart|my-orders|profile|search)\/?$|product\/[^/]+\/?$)/.test(url.pathname)) return;
+        if (url.origin !== window.location.origin || !/^\/(?:$|(?:cart|my-orders|profile|search|top-discounts|all-mobiles)\/?$|product\/[^/]+\/?$)/.test(url.pathname)) return;
         event.preventDefault();
         router.back();
       }}>

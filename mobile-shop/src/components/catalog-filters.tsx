@@ -7,6 +7,15 @@ import "./catalog-filters.css";
 
 const filterNames = ["brand", "ram", "storage", "minPrice", "maxPrice", "stock", "sort"] as const;
 
+export function copyCatalogParams(params: Pick<URLSearchParams, "get">) {
+  const copy = new URLSearchParams();
+  for (const name of ["q", ...filterNames]) {
+    const value = params.get(name);
+    if (value) copy.set(name, value);
+  }
+  return copy;
+}
+
 export function readCatalogFilters(params: Pick<URLSearchParams, "get">) {
   return {
     brand: params.get("brand") ?? "",
@@ -19,12 +28,13 @@ export function readCatalogFilters(params: Pick<URLSearchParams, "get">) {
   };
 }
 
-export function CatalogFilters({ heading, brands, ramOptions, storageOptions, relevance = false }: {
+export function CatalogFilters({ heading, brands, ramOptions, storageOptions, relevance = false, discountSorts = false }: {
   heading: ReactNode;
   brands: Brand[];
   ramOptions: number[];
   storageOptions: number[];
   relevance?: boolean;
+  discountSorts?: boolean;
 }) {
   const params = useSearchParams();
   const [expanded, setExpanded] = useState(false);
@@ -85,7 +95,7 @@ export function CatalogFilters({ heading, brands, ramOptions, storageOptions, re
             <label>Storage<select name="storage" defaultValue={values.storage}><option value="">Any storage</option>{storageOptions.map((value) => <option key={value} value={value}>{value} GB</option>)}</select></label>
             <label>Minimum price (₹)<input type="number" name="minPrice" min="0" defaultValue={values.minPrice || ""} placeholder="Any price" /></label>
             <label>Maximum price (₹)<input type="number" name="maxPrice" min="0" defaultValue={values.maxPrice || ""} placeholder="Any price" /></label>
-            <label>Sort by<select name="sort" defaultValue={values.sort}><option value="">{relevance ? "Relevance" : "Default"}</option><option value="low">Price low to high</option><option value="high">Price high to low</option><option value="discount">Highest discount</option></select></label>
+            <label>Sort by<select name="sort" defaultValue={values.sort}><option value="">{relevance ? "Relevance" : "Default"}</option><option value="low">Price low to high</option><option value="high">Price high to low</option><option value="discount">{discountSorts ? "Highest discount percentage" : "Highest discount"}</option>{discountSorts && <option value="savings">Highest savings</option>}</select></label>
             <div className="catalog-filter-actions">
               <label className="catalog-stock"><input type="checkbox" name="stock" value="1" defaultChecked={values.stock} /> In stock only</label>
               <button className="catalog-apply" type="submit">Apply filters</button>

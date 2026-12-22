@@ -1,0 +1,17 @@
+.rewards-panel { display: grid; justify-items: center; min-width: 0; text-align: center; }
+.rewards-art { width: min(100%, 400px); }
+.rewards-wheel-stage { position: relative; z-index: 1; }
+.rewards-wheel-disc { width: 100%; aspect-ratio: 1; overflow: hidden; }
+.rewards-wheel-rotor { width: 100%; height: 100%; aspect-ratio: 1; transform-origin: 50% 50%; }
+.rewards-wheel-rotor img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.rewards-pointer { position: absolute; inset: auto auto -2% 50%; width: 15%; height: auto; transform: translateX(-50%); }
+.rewards-stand { display: block; width: 80%; height: auto; margin: -7% auto 0; }
+.rewards-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: min(100%, 260px); margin-top: 8px; }
+.rewards-button { min-height: 44px; padding: 8px 16px; border: 1px solid #F26921; border-radius: 999px; font-weight: 750; }
+.rewards-start { color: white; background: #F26921; }
+.rewards-stop { color: #F26921; background: white; }
+.rewards-start:not(:disabled):hover { background: #d84c0c; }
+.rewards-stop:not(:disabled):hover { background: #fff1e7; }
+.rewards-button:focus-visible { outline: 2px solid #9d380c; outline-offset: 3px; }
+.rewards-button:disabled { cursor: not-allowed; opacity: .55; }
+.rewards-availability { margin-top: 6px; color: #646464; font-size: .75rem; }
