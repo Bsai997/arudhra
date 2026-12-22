@@ -5,10 +5,10 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { AddToCartButton, BuyNowButton } from "@/components/product-actions";
-import { RelatedProducts } from "@/components/related-products";
-import type { Variant } from "./all-mobiles";
-import temptingPrice from "../app/tempting price.png";
+import { AddToCartButton, BuyNowButton } from "@/components/product/product-actions";
+import { RelatedProducts } from "@/components/product/related-products";
+import type { Variant } from "../home/all-mobiles";
+import temptingPrice from "../../app/tempting price.png";
 import "./product-details.css";
 
 type Product = {

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import { CheckoutDetails } from "@/components/checkout-details";
-import { CustomerFlowHeader } from "@/components/customer-flow";
+import { CheckoutDetails } from "@/components/checkout/checkout-details";
+import { CustomerFlowHeader } from "@/components/shared/customer-flow";
 
 export default function CheckoutPage() {
   return (

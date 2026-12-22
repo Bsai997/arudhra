@@ -1,4 +1,4 @@
-import type { Brand, CatalogProduct, Variant } from "@/components/all-mobiles";
+import type { Brand, CatalogProduct, Variant } from "@/components/home/all-mobiles";
 
 export function discountRate(variant?: Variant) {
   const mrp = variant?.mrp_price;

@@ -1,0 +1,23 @@
+.card-price { width: 100%; min-width: 0; container-type: inline-size; }
+.card-price-label {
+  display: inline-block;
+  border: 1px solid #F26921;
+  border-radius: 999px;
+  padding: 1px 6px;
+  background: white;
+  color: #ae420c;
+  font-size: .6875rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.card-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 2px;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+  white-space: nowrap;
+}
+.card-price-mrp { color: #575757; font-size: clamp(.625rem, 8cqi, .8125rem); }
+.card-price-selling { color: #000; font-size: clamp(.8125rem, 12cqi, 1.5rem); font-weight: 750; }

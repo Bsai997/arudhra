@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { loadStorefrontCatalog } from "@/lib/storefront-catalog";
-import type { Brand } from "./all-mobiles";
+import type { Brand } from "../home/all-mobiles";
 import "./storefront-footer.css";
 
 type FooterLink = { label: string; href: string };

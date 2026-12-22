@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import { HeroCarousel } from "@/components/hero-carousel";
-import { HomeReveals } from "@/components/home-reveals";
-import { TopBrands } from "@/components/top-brands";
+import { HeroCarousel } from "@/components/home/hero-carousel";
+import { HomeReveals } from "@/components/home/home-reveals";
+import { TopBrands } from "@/components/home/top-brands";
 
 export default function Home() {
   return (

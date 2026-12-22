@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { BuyNowButton } from "@/components/product-actions";
+import { BuyNowButton } from "@/components/product/product-actions";
 
 type CartItem = {
   productId: number;

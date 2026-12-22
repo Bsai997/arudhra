@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { DiscountedMobiles, DiscountsHeading } from "@/components/discounted-mobiles";
+import { DiscountedMobiles, DiscountsHeading } from "@/components/catalog/discounted-mobiles";
 
 export const metadata: Metadata = { title: "ARUDRA Top Discounts" };
 

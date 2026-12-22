@@ -5,15 +5,15 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef } from "react";
 import "./all-mobiles.css";
 import { PrizeWheel } from "./prize-wheel";
-import { MobileCatalog, useMobileProducts } from "./mobile-catalog";
-import { SeeMoreLink } from "./see-more-link";
+import { MobileCatalog, useMobileProducts } from "../catalog/mobile-catalog";
+import { SeeMoreLink } from "../shared/see-more-link";
 import { useDiscountScrollReveal } from "./use-discount-scroll-reveal";
 import { selectDiscountedMobiles } from "@/lib/discounted-catalog";
 
-import { ProductCard } from "./product-card";
+import { ProductCard } from "../product/product-card";
 import { HorizontalProductSection } from "./horizontal-product-section";
 
-export { ProductCard } from "./product-card";
+export { ProductCard } from "../product/product-card";
 
 export type Variant = {
   variant_id: number;

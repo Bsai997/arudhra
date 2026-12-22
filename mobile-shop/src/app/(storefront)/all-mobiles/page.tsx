@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AllMobilesCatalogStatus, AllMobilesPageCatalog } from "@/components/all-mobiles-page-catalog";
+import { AllMobilesCatalogStatus, AllMobilesPageCatalog } from "@/components/catalog/all-mobiles-page-catalog";
 
 export const metadata: Metadata = { title: "All Mobiles | Arudhra Mobiles" };
 

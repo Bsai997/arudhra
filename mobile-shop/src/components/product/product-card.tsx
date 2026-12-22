@@ -1,12 +1,9 @@
 import Link from "next/link";
-import { AddToCartButton } from "@/components/product-actions";
-import type { CatalogProduct, Variant } from "./all-mobiles";
+import { AddToCartButton } from "@/components/product/product-actions";
+import type { CatalogProduct, Variant } from "../home/all-mobiles";
 
-const currency = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  maximumFractionDigits: 0,
-});
+import { CardPrice } from "./card-price";
+
 export function ProductCard({ product, variant, discounted = false, showStockAction = false }: {
   product: CatalogProduct;
   variant?: Variant;
@@ -36,15 +33,7 @@ export function ProductCard({ product, variant, discounted = false, showStockAct
           {variant.ram_gb} GB RAM · {variant.storage_gb} GB
         </p>}
         <div className="mt-auto pt-1">
-          {variant && mrp != null && mrp > variant.price && <p className="text-xs text-neutral-600 line-through">{currency.format(mrp)}</p>}
-          {variant && mrp != null && mrp > variant.price && (
-            <span className="my-0.5 inline-flex h-[21px] w-[94px] items-center justify-center whitespace-nowrap rounded-[10px] border border-[#F26921] bg-white text-xs font-semibold text-[#F26921]">
-              Arudra&apos;s price
-            </span>)}
-          <p className="text-lg font-bold leading-tight tracking-tight tabular-nums text-[black] sm:text-2xl">{variant ? currency.format(variant.price) : "Unavailable"}</p>
-          {variant && mrp != null && mrp > variant.price && (
-            <p className="text-xs font-semibold text-green-800">Save {currency.format(mrp - variant.price)}</p>
-          )}
+          <CardPrice price={variant?.price} mrp={mrp} />
           {variant && (inStock || discounted || showStockAction) && <AddToCartButton
             disabled={!inStock}
             item={{
@@ -60,9 +49,7 @@ export function ProductCard({ product, variant, discounted = false, showStockAct
             }}
             className="mt-1.5 w-full"
           />}
-          {(discounted || showStockAction) && <p className={inStock ? "mt-1 text-xs text-green-800" : "mt-1 text-xs text-neutral-600"}>
-            {inStock ? "In stock" : "Out of stock"}
-          </p>}
+          {variant && !inStock && <p className="mt-1 text-xs text-neutral-600">Out of stock</p>}
         </div>
       </div>
     </article>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ProductCard, type Brand } from "./all-mobiles";
+import { ProductCard, type Brand } from "../home/all-mobiles";
 import { CatalogFilters, readCatalogFilters } from "./catalog-filters";
 import { loadStorefrontCatalog } from "@/lib/storefront-catalog";
 import { isDiscountedVariant, selectDiscountedMobiles } from "@/lib/discounted-catalog";

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Script from "next/script";
-import { ShippingTimeline } from "@/components/customer-flow";
+import { ShippingTimeline } from "@/components/shared/customer-flow";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";

@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AddToCartButton } from "@/components/product-actions";
+import { AddToCartButton } from "@/components/product/product-actions";
 import { loadStorefrontCatalog } from "@/lib/storefront-catalog";
-import type { Brand, Variant } from "./all-mobiles";
+import type { Brand, Variant } from "../home/all-mobiles";
 
-const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+import { CardPrice } from "./card-price";
 
 type RelatedProductsProps = {
   currentProductId: number;
@@ -93,7 +93,6 @@ export function RelatedProducts({ currentProductId, brandId, reference }: Relate
           {products.map(({ product, brand, variant }) => {
             const imageUrl = variant.image_url ?? "";
             const mrp = variant.mrp_price;
-            const savings = Math.max(0, (mrp ?? variant.price) - variant.price);
             const href = "/product/" + product.slug;
             return (
               <article key={product.product_id} className="similar-card">
@@ -107,9 +106,7 @@ export function RelatedProducts({ currentProductId, brandId, reference }: Relate
                 <h3 className="line-clamp-2 text-sm font-bold"><Link href={href} className="hover:underline">{product.product_name}</Link></h3>
                 <p className="mt-1 text-xs text-stone-600">{variant.ram_gb} GB RAM · {variant.storage_gb} GB</p>
                 <div className="mt-auto pt-2">
-                  <p className="text-base font-bold tabular-nums">{currency.format(variant.price)}</p>
-                  {mrp != null && <p className="text-xs text-stone-600">MRP <span className={savings ? "line-through" : undefined}>{currency.format(mrp)}</span></p>}
-                  {savings > 0 && <p className="text-xs font-semibold text-green-800">Save {currency.format(savings)}</p>}
+                  <CardPrice price={variant.price} mrp={mrp} />
                 </div>
                 <AddToCartButton item={{
                   variantId: variant.variant_id,

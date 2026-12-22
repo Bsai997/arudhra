@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { ProductDetails } from "@/components/product-details";
+import { ProductDetails } from "@/components/product/product-details";
 
 export default function ProductPage() {
   return (

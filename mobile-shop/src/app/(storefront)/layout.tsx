@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { AuthModal } from "@/components/auth-modal";
-import { PhonePopup } from "@/components/phone-popup";
-import { StorefrontHeader } from "@/components/storefront-header";
+import { AuthModal } from "@/components/auth/auth-modal";
+import { PhonePopup } from "@/components/auth/phone-popup";
+import { StorefrontHeader } from "@/components/layout/storefront-header";
 
 export default function StorefrontLayout({ children }: { children: ReactNode }) {
   return (

@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import type { Brand } from "./all-mobiles";
+import type { Brand } from "../home/all-mobiles";
 import "./catalog-filters.css";
 
 const filterNames = ["brand", "ram", "storage", "minPrice", "maxPrice", "stock", "sort"] as const;

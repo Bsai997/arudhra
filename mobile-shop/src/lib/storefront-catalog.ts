@@ -1,4 +1,4 @@
-import type { Brand } from "@/components/all-mobiles";
+import type { Brand } from "@/components/home/all-mobiles";
 import { createClient } from "@/lib/supabase/client";
 
 const CACHE_MS = 60_000;

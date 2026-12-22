@@ -48,11 +48,15 @@
 .discounts-product-row { display: flex; align-items: stretch; gap: 12px; }
 .discounts-product-rail h3, .discounts-page-grid h3 { min-height: 2lh; overflow-wrap: anywhere; }
 .discounts-see-more {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
+  flex-direction: column;
+  justify-content: center;
+  margin-inline: auto;
   min-height: 44px;
   align-items: center;
   justify-self: center;
-  gap: 6px;
+  gap: 1px;
   padding: 4px 10px;
   border-radius: 8px;
   color: #F26921;
@@ -69,6 +73,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .discounts-see-more { transition: background-color 160ms ease, transform 160ms ease; }
   .discounts-see-more:active { transform: scale(.97); }
+  .discounts-see-more svg { transition: transform 180ms ease; }
+  .discounts-see-more:is(:hover, :focus-visible) svg { transform: translateY(3px); }
 }
 
 .product-section-rail {

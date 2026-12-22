@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CartMenu } from "@/components/cart-menu";
-import { ProfileMenu } from "@/components/profile-menu";
-import { StorefrontSearch } from "@/components/storefront-search";
+import { CartMenu } from "@/components/cart/cart-menu";
+import { ProfileMenu } from "@/components/auth/profile-menu";
+import { StorefrontSearch } from "@/components/layout/storefront-search";
 import { StorefrontBack } from "./storefront-back";
 import "./storefront-header.css";
 

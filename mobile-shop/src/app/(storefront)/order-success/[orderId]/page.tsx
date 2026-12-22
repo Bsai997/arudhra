@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CustomerFlowHeader, ShippingTimeline } from "@/components/customer-flow";
+import { CustomerFlowHeader, ShippingTimeline } from "@/components/shared/customer-flow";
 import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";

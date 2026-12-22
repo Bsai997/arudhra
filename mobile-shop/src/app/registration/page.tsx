@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AuthPresentation } from "@/components/customer-flow";
+import { AuthPresentation } from "@/components/shared/customer-flow";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";

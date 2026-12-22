@@ -2,12 +2,12 @@
 
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import type { Brand, CatalogProduct, Variant } from "./all-mobiles";
-import { ProductCard } from "./product-card";
+import type { Brand, CatalogProduct, Variant } from "../home/all-mobiles";
+import { ProductCard } from "../product/product-card";
 import { CatalogFilters, copyCatalogParams, readCatalogFilters } from "./catalog-filters";
-import { SeeMoreLink } from "./see-more-link";
+import { SeeMoreLink } from "../shared/see-more-link";
 import { discountRate } from "@/lib/discounted-catalog";
-import "./all-mobiles.css";
+import "../home/all-mobiles.css";
 
 function selectVariant(product: CatalogProduct) {
   const active = product.product_variants

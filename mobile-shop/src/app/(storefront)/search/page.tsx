@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import { SearchResults, SearchSkeleton } from "@/components/search-results";
-import "@/components/search-results.css";
+import { SearchResults, SearchSkeleton } from "@/components/catalog/search-results";
+import "@/components/catalog/search-results.css";
 
 export default function SearchPage() {
   return (

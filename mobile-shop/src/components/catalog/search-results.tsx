@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { AddToCartButton } from "./product-actions";
+import { AddToCartButton } from "../product/product-actions";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { loadStorefrontCatalog } from "@/lib/storefront-catalog";
-import type { Brand, Variant } from "@/components/all-mobiles";
+import type { Brand, Variant } from "@/components/home/all-mobiles";
 import { CatalogFilters, readCatalogFilters } from "./catalog-filters";
 
-const price = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+import { CardPrice } from "../product/card-price";
+
 const savings = (item: Variant) => Math.max(0, (item.mrp_price ?? item.price) - item.price);
 const discount = (item: Variant) => item.mrp_price ? savings(item) / item.mrp_price : 0;
 const normalize = (value: string) => value.toLowerCase().replace(/(\d)\s+(gb|tb)\b/g, "$1$2");
@@ -100,9 +101,7 @@ export function SearchResults() {
                       <p className="text-xs font-semibold text-orange-900">{brand.brand_name}</p>
                       <h2 className="break-words text-base font-bold leading-tight sm:text-lg">{product.product_name}</h2>
                       <p className="text-xs text-stone-600">{variant.color ? `${variant.color} · ` : ""}{variant.ram_gb} GB RAM · {variant.storage_gb} GB storage</p>
-                      <p className="text-xs font-semibold text-orange-900">Arudra&apos;s price</p>
-                      <p className="text-xl font-bold tabular-nums">{price.format(variant.price)}</p>
-                      {savings(variant) > 0 && <p className="flex flex-wrap gap-x-2 text-xs"><span className="font-semibold text-green-800">Save {price.format(savings(variant))}</span><s className="text-stone-600">MRP {price.format(variant.mrp_price!)}</s></p>}
+                      <CardPrice price={variant.price} mrp={variant.mrp_price} />
                       {(variant.stock_quantity ?? 0) <= 0 && <p className="text-xs text-stone-600">Out of stock</p>}
                       <div className="mt-auto flex w-full flex-wrap gap-2">
                         <Link href={`/product/${product.slug}`} className="inline-flex min-h-11 items-center rounded-lg bg-[#ab380a] px-3 py-2 text-sm font-semibold text-white hover:bg-[#8e2e09] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-800">Buy in Arudra</Link>

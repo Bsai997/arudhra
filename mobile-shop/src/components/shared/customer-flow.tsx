@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { StorefrontBack } from "./storefront-back";
+import { StorefrontBack } from "../layout/storefront-back";
 import loginArtwork from "@/app/logo.png";
 import "./customer-flow.css";
 

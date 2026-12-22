@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AuthPresentation } from "@/components/customer-flow";
+import { AuthPresentation } from "@/components/shared/customer-flow";
 import { createClient } from "@/lib/supabase/client";
 import {
   signInWithGoogle as startGoogleSignIn,

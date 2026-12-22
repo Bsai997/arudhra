@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Brand } from "./all-mobiles";
+import type { Brand } from "../home/all-mobiles";
 import { MobileCatalog, useMobileProducts } from "./mobile-catalog";
 import { loadStorefrontCatalog } from "@/lib/storefront-catalog";
 

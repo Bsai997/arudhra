@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import "@/components/customer-flow.css";
+import "@/components/shared/customer-flow.css";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import "./brand.css";
-import { StorefrontFooter } from "@/components/storefront-footer";
+import { StorefrontFooter } from "@/components/layout/storefront-footer";
 
 const inter = Inter({
   variable: "--font-inter",

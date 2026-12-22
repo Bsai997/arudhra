@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import { SeeMoreLink } from "../shared/see-more-link";
 import { useEffect, useRef, useState } from "react";
 import type { CatalogProduct, Variant } from "./all-mobiles";
-import { ProductCard } from "./product-card";
+import { ProductCard } from "../product/product-card";
 
 type SectionProduct = CatalogProduct & { variant?: Variant };
 
@@ -49,7 +49,6 @@ export function HorizontalProductSection({ id, title, products, href, loading, e
       <div className="mb-2 flex min-h-9 items-center justify-between gap-2">
         <h2 id={id + "-title"} className="text-xl font-bold tracking-tight">{title}</h2>
         <div className="flex items-center gap-2">
-          {href && <Link href={href}>See More</Link>}
           {hasProducts && (edges.previous || edges.next) && (
             <div className="product-section-arrows" aria-label={title + " scrolling controls"}>
               <button type="button" aria-controls={id + "-rail"} aria-label={"Previous " + title}
@@ -67,6 +66,7 @@ export function HorizontalProductSection({ id, title, products, href, loading, e
       ) : <p role={loading ? "status" : undefined} className="text-sm text-neutral-600">
         {loading ? "Loading products…" : empty}
       </p>}
+      {href && <SeeMoreLink href={href} />}
     </section>
   );
 }

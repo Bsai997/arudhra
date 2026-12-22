@@ -1,0 +1,77 @@
+.brand-logo-loop {
+  --brand-logo-height: 44px;
+  --brand-logo-gap: 40px;
+  display: grid;
+  gap: 8px;
+  background: white;
+  min-width: 0;
+}
+.brand-loop-row {
+  position: relative;
+  min-width: 0;
+  overflow: clip;
+  touch-action: pan-y;
+  user-select: none;
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+.brand-loop-track, .brand-loop-sequence {
+  display: flex;
+  width: max-content;
+}
+.brand-loop-sequence {
+  flex: none;
+  gap: var(--brand-logo-gap);
+  padding-inline-end: var(--brand-logo-gap);
+}
+.brand-loop-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(var(--brand-logo-height) * 1.8);
+  height: calc(var(--brand-logo-height) + 16px);
+  padding: 4px;
+  line-height: 1.05;
+  text-align: center;
+  font-size: .875rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.brand-loop-tile img {
+  width: 100%;
+  height: var(--brand-logo-height);
+  object-fit: contain;
+  pointer-events: none;
+}
+.brand-loop-tile:focus-visible {
+  outline: 2px solid #a63c12;
+  outline-offset: -2px;
+}
+.brand-loop-row[data-dragging], .brand-loop-row[data-dragging] .brand-loop-tile { cursor: grabbing; }
+.brand-loop-row[data-keyboard] {
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: none;
+}
+.brand-loop-row[data-keyboard] .brand-loop-track { transform: none !important; }
+.brand-loop-row[data-keyboard] [data-copy] { display: none; }
+
+@media (min-width: 768px) {
+  .brand-logo-loop {
+    --brand-logo-height: 64px;
+    --brand-logo-gap: 90px;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .brand-loop-tile img, .brand-loop-tile > span { transition: transform 180ms ease; }
+  .brand-loop-row:not([data-dragging]) .brand-loop-tile:hover > * { transform: scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-loop-row {
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: none;
+    touch-action: auto;
+  }
+  .brand-loop-track { transform: none !important; margin-inline: auto; }
+  .brand-loop-row [data-copy] { display: none; }
+}
