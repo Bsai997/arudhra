@@ -6,7 +6,7 @@ import type { AdminBrand } from "./admin-area-provider";
 import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
 
 export function SeeMore({ href }: { href: string }) {
-  return <Link className="admin-see-more" href={href}>See More <span aria-hidden="true">→</span></Link>;
+  return <Link className="admin-see-more" href={href}>See More <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 5 6 6 6-6M6 12l6 6 6-6" /></svg></Link>;
 }
 
 export function DiscountsPoster() {
@@ -95,13 +95,13 @@ export function AdminCommunity({ brands, loading, selected, onBrand }: {
       <h2 className="mb-3 text-center text-xl font-semibold tracking-tight sm:text-3xl">Top Brand in ARUDRA Mobiles</h2>
       {loading ? <p className="text-center text-sm text-neutral-600">Loading brands…</p> : !brands.length
         ? <p className="text-center text-sm text-neutral-600">No brands available.</p>
-        : <div className="grid grid-cols-5 gap-1 sm:gap-4">{[...brands].sort((a, b) => ordered(a.brand_name) - ordered(b.brand_name)).map((brand) => {
+        : <div className="brand-scroll-grid" role="region" aria-label="Scrollable brands" tabIndex={0}>{[...brands].sort((a, b) => ordered(a.brand_name) - ordered(b.brand_name)).map((brand) => {
           const id = String(brand.brand_id);
           return <button key={id} type="button" aria-pressed={selected === id} onClick={() => onBrand(selected === id ? "" : id)}
             className="flex h-14 min-w-0 items-center justify-center rounded-xl p-1 text-[clamp(.55rem,2.4vw,1rem)] font-bold hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-orange-700 sm:h-24 sm:p-2">
             {logos[brand.brand_id] ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={logos[brand.brand_id]} alt={brand.brand_name} loading="lazy" className="max-h-[75%] max-w-full object-contain" onError={() => setLogos((prev) => ({...prev, [brand.brand_id]: ""}))} />
+              <img src={logos[brand.brand_id]} alt={brand.brand_name} loading="lazy" className="brand-grid-logo" onError={() => setLogos((prev) => ({...prev, [brand.brand_id]: ""}))} />
             ) : brand.brand_name}
           </button>;
         })}</div>}
