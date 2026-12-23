@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import "./prize-wheel.css";
 
-const demoEnabled = process.env.NODE_ENV === "development";
 const motionQuery = "(prefers-reduced-motion: reduce)";
 const topSpeed = .54; // Degrees per millisecond.
 const accelerationTime = 850;
@@ -72,7 +71,7 @@ export function PrizeWheel() {
   }
 
   function start() {
-    if (!demoEnabled || motion.current) return;
+    if (motion.current) return;
     const reduced = window.matchMedia(motionQuery).matches;
     motion.current = { angle: angle.current, time: performance.now(), reduced };
     setPhase("spinning");
@@ -81,7 +80,7 @@ export function PrizeWheel() {
 
   function stop() {
     const active = motion.current;
-    if (!demoEnabled || !active || active.brakingFrom !== undefined) return;
+    if (!active || active.brakingFrom !== undefined) return;
     if (active.reduced) {
       motion.current = null;
       setPhase("idle");
@@ -109,12 +108,12 @@ export function PrizeWheel() {
       </div>
       <div className="rewards-controls">
         <button type="button" className="rewards-button rewards-start" onClick={start}
-          disabled={!demoEnabled || phase !== "idle"} aria-describedby="rewards-availability">Start</button>
+          disabled={phase !== "idle"} aria-describedby="rewards-availability">Start</button>
         <button type="button" className="rewards-button rewards-stop" onClick={stop}
-          disabled={!demoEnabled || phase !== "spinning"} aria-describedby="rewards-availability">Stop</button>
+          disabled={phase !== "spinning"} aria-describedby="rewards-availability">Stop</button>
       </div>
       <p id="rewards-availability" className="rewards-availability">
-        {demoEnabled ? "Demo only. No rewards are issued." : "Wheel controls are unavailable."}
+        Demo only. No rewards are issued.
       </p>
       <span role="status" className="sr-only">
         {phase === "spinning" ? "Wheel started." : phase === "stopping" ? "Wheel slowing down." : "Wheel stationary."}

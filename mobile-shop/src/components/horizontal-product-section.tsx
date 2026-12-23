@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
 import type { CatalogProduct, Variant } from "./all-mobiles";
 import { ProductCard } from "./product-card";
 
@@ -15,7 +14,6 @@ export function HorizontalProductSection({ id, title, products, href, loading, e
   loading: boolean;
   empty: string;
 }) {
-  const railRef = useRef<HTMLDivElement>(null);
   const hasProducts = products.length > 0;
 
   return (
@@ -25,7 +23,7 @@ export function HorizontalProductSection({ id, title, products, href, loading, e
         {href && <Link href={href}>See More</Link>}
       </div>
       {hasProducts ? (
-        <div ref={railRef} id={id + "-rail"} role="region" aria-label={title + " products"} tabIndex={0} className="catalog-scroll product-section-rail">
+        <div id={id + "-rail"} role="region" aria-label={title + " products"} tabIndex={0} className="catalog-scroll product-section-rail">
           {products.map((product) => <ProductCard key={product.product_id} product={product} variant={product.variant} showStockAction />)}
         </div>
       ) : <p role={loading ? "status" : undefined} className="text-sm text-neutral-600">
