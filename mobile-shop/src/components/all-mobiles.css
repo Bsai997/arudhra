@@ -11,6 +11,28 @@
 .catalog-scroll::-webkit-scrollbar { display: none; }
 .catalog-scroll:focus-visible { outline: 2px solid #a63c12; outline-offset: 2px; }
 
+.brand-slide-grid {
+  display: grid;
+  max-width: 100%;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, 56px);
+  grid-auto-columns: calc((100% - 16px) / 5);
+  gap: 4px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.brand-slide-grid::-webkit-scrollbar { display: none; }
+.brand-slide-grid > button { scroll-snap-align: start; }
+@media (min-width: 640px) {
+  .brand-slide-grid {
+    grid-template-rows: repeat(2, 96px);
+    grid-auto-columns: calc((100% - 64px) / 5);
+    gap: 16px;
+  }
+}
+
 .catalog-card {
   box-sizing: border-box;
   width: var(--catalog-card-width);

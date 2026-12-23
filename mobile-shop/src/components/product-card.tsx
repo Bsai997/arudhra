@@ -30,21 +30,23 @@ export function ProductCard({ product, variant, discounted = false, showStockAct
       </Link>
       <div className="flex grow flex-col pt-2">
         <h3 className="line-clamp-2 text-sm font-semibold leading-tight sm:text-base">
-          <Link href={href} className="hover:underline">{product.product_name}</Link>
+          <Link href={href} className="hover:underline">
+            {product.product_name}
+            {variant?.storage_gb ? (
+              <>
+                {" · "}
+                <span className="text-xs font-normal text-neutral-600">{variant.storage_gb} GB</span>
+              </>
+            ) : null}
+          </Link>
         </h3>
-        {variant && <p className="mt-1 text-xs text-neutral-600">
-          {variant.ram_gb} GB RAM · {variant.storage_gb} GB
-        </p>}
         <div className="mt-auto pt-1">
-          {variant && mrp != null && mrp > variant.price && <p className="text-xs text-neutral-600 line-through">{currency.format(mrp)}</p>}
           {variant && mrp != null && mrp > variant.price && (
             <span className="my-0.5 inline-flex h-[21px] w-[94px] items-center justify-center whitespace-nowrap rounded-[10px] border border-[#F26921] bg-white text-xs font-semibold text-[#F26921]">
               Arudra&apos;s price
             </span>)}
           <p className="text-lg font-bold leading-tight tracking-tight tabular-nums text-[black] sm:text-2xl">{variant ? currency.format(variant.price) : "Unavailable"}</p>
-          {variant && mrp != null && mrp > variant.price && (
-            <p className="text-xs font-semibold text-green-800">Save {currency.format(mrp - variant.price)}</p>
-          )}
+          {variant && mrp != null && mrp > variant.price && <p className="mt-0.5 text-xs text-neutral-600 line-through">{currency.format(mrp)}</p>}
           {variant && (inStock || discounted || showStockAction) && <AddToCartButton
             disabled={!inStock}
             item={{
@@ -60,9 +62,6 @@ export function ProductCard({ product, variant, discounted = false, showStockAct
             }}
             className="mt-1.5 w-full"
           />}
-          {(discounted || showStockAction) && <p className={inStock ? "mt-1 text-xs text-green-800" : "mt-1 text-xs text-neutral-600"}>
-            {inStock ? "In stock" : "Out of stock"}
-          </p>}
         </div>
       </div>
     </article>

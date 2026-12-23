@@ -67,7 +67,7 @@ export function TopBrands() {
         ) : brands.length === 0 ? (
           <p className="text-center text-sm text-slate-500">No brands available.</p>
         ) : (
-          <div className="grid grid-cols-5 gap-1 sm:gap-4">
+          <div className="brand-slide-grid">
             {brands.map((brand) => (
               <button
                 type="button"
