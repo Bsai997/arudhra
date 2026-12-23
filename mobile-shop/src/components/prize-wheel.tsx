@@ -97,10 +97,8 @@ export function PrizeWheel() {
     <section className="rewards-panel mt-6" aria-label="Arudra prize wheel">
       <div className="rewards-art">
         <div className="rewards-wheel-stage">
-          <div className="rewards-wheel-disc">
-            <div ref={wheelRef} className="rewards-wheel-rotor">
-              <Image src="/promotions/prize-wheel.png" alt="Arudra prize wheel" width={768} height={768} sizes="(max-width: 432px) calc(100vw - 32px), 400px" />
-            </div>
+          <div ref={wheelRef} className="rewards-wheel-rotor">
+            <Image src="/promotions/prize-wheel.png" alt="Arudra prize wheel" width={768} height={768} sizes="(max-width: 432px) calc(100vw - 32px), 400px" />
           </div>
           <Image src="/promotions/wheel-pointer.png" alt="" width={768} height={768} sizes="60px" className="rewards-pointer" />
         </div>

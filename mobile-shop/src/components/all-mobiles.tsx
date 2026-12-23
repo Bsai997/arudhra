@@ -93,7 +93,7 @@ export function AllMobiles({ brands, loading, selectedBrand }: {
   const discountsRail = useDiscountScrollReveal(discounted.length);
   return (
     <>
-      <section id="top-discounts" aria-labelledby="top-discounts-title" className="discounts-section mt-6 min-w-0">
+      <section id="top-discounts" aria-labelledby="top-discounts-title" className="discounts-section mt-2 min-w-0">
         <h2 id="top-discounts-title" data-reveal="pending" className="discounts-heading text-xl font-bold tracking-tight">
           ARUDRA Top Discounts
         </h2>
