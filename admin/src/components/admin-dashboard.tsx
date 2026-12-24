@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   useAdminArea,
   type AdminBanner,
@@ -18,7 +17,7 @@ import { AdminHero } from "./admin-hero";
 import { PrizeWheel } from "./prize-wheel";
 import { AdminFooter } from "./admin-footer";
 import { AdminCommunity, DiscountsPoster, ProductRail, ProductSection, SeeMore } from "./admin-home-sections";
-import { AdminProductCard, defaultVariant, discountRate, money, type ManagedProduct } from "./admin-product-card";
+import { AdminProductCard, defaultVariant, discountRate, type ManagedProduct } from "./admin-product-card";
 import "./admin-home.css";
 
 type Banner = AdminBanner;
@@ -159,7 +158,6 @@ function useDiscountScrollHint(hasProducts: boolean) {
 
 export function AdminDashboard({ mode = "home" }: { mode?: "home" | "catalog" | "discounts" }) {
   const params = useSearchParams();
-  const router = useRouter();
   const { access, accessNotice, currentUser, loadCatalog, loadBanners } = useAdminArea();
   const [catalog, setCatalog] = useState<Catalog>({ brands: [], products: [], variants: [] });
   const [banners, setBanners] = useState<Banner[]>([]);
@@ -240,11 +238,6 @@ export function AdminDashboard({ mode = "home" }: { mode?: "home" | "catalog" | 
       ),
     );
   }, [productsWithVariants, search]);
-  const featuredProduct =
-    productsWithVariants.find((product) => /iphone 18 pro/i.test(product.product_name)) ??
-    productsWithVariants.find((product) => product.variants.some((variant) => variant.stock_quantity > 0)) ??
-    productsWithVariants[0];
-
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     document.getElementById("brand-mobiles")?.scrollIntoView({ behavior: "smooth" });
@@ -513,7 +506,7 @@ export function AdminDashboard({ mode = "home" }: { mode?: "home" | "catalog" | 
               <button type="button" className="admin-outline" onClick={() => { setBrand(""); setRam(""); setStorage(""); setMinPrice(""); setMaxPrice(""); setStock(false); setSort(""); }}>Clear all</button>
             </div>
           </details>
-          <p role="status" className="mb-3 text-sm text-neutral-600">{loadingData ? "Loading mobiles…" : `${matching.length} matching ${matching.length === 1 ? "mobile" : "mobiles"}`}</p>
+          {mode !== "home" && <p role="status" className="mb-3 text-sm text-neutral-600">{loadingData ? "Loading mobiles…" : `${matching.length} matching ${matching.length === 1 ? "mobile" : "mobiles"}`}</p>}
           {matching.length ? mode === "home" ? (
             <div className="admin-discounts-rows">
               {[0, 1].map((row) => <ProductRail key={row} label={`Mobiles row ${row + 1}`}>
@@ -527,71 +520,6 @@ export function AdminDashboard({ mode = "home" }: { mode?: "home" | "catalog" | 
         {mode === "home" && <>
           <ProductSection title="Special Gadgets" count={0} loading={loadingData} empty="No gadgets or accessories are listed yet." />
           <AdminCommunity brands={catalog.brands} loading={loadingData} selected={selectedBrand} onBrand={(id) => setBrand(id, true)} />
-          <details id="deals" className="mt-6 rounded-xl border border-orange-200 p-3">
-            <summary className="cursor-pointer font-semibold text-orange-900">Manage Mega Offers</summary>
-            <div className="mt-3">
-              <div aria-label="Mega offers" className="grid grid-cols-[min(26%,15rem)_minmax(0,1fr)] gap-2 sm:gap-3">
-            <Image
-              src="/promotions/accessories-bundle.png"
-              alt="Arudra Mega Offers"
-              width={654}
-              height={644}
-              className="h-auto w-full self-center"
-            />
-            <div className="flex min-h-36 flex-col overflow-hidden rounded-2xl border-2 border-[#ffdd00] bg-orange-50/40 sm:flex-row">
-              {featuredProduct ? (
-                <article className="relative flex min-w-0 flex-1 flex-row-reverse items-center gap-2 p-2.5 sm:gap-4 sm:p-4">
-                  <button
-                    type="button"
-                    onClick={() => openEdit(featuredProduct, featuredProduct.variants[0])}
-                    className="absolute right-2 top-2 z-10 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-orange-800 shadow"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => router.push(`/dashboard/products/${encodeURIComponent(featuredProduct.slug)}`)}
-                    aria-label={`View ${featuredProduct.product_name} details`}
-                    className="block h-28 w-[42%] shrink-0 sm:h-40 lg:h-48"
-                  >
-                    {featuredProduct.variants[0].image_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={featuredProduct.variants[0].image_url} alt={featuredProduct.product_name} className="h-full w-full object-contain" />
-                    ) : <span className="flex h-full items-center justify-center text-xs text-stone-500">Image not added</span>}
-                  </button>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-stone-600">{featuredProduct.brandName}</p>
-                    <h2 className="mt-1 font-bold">
-                      <button type="button" onClick={() => router.push(`/dashboard/products/${encodeURIComponent(featuredProduct.slug)}`)} className="text-left hover:underline">
-                        {featuredProduct.product_name}
-                      </button>
-                    </h2>
-                    <p className="mt-1 text-xs text-stone-600">
-                      {featuredProduct.variants[0].color} · {featuredProduct.variants[0].ram_gb} GB RAM · {featuredProduct.variants[0].storage_gb} GB
-                    </p>
-                    <span className="my-1 inline-flex rounded-full border border-[#F26921] px-2 py-0.5 text-[10px] font-semibold text-[#F26921]">Arudra&apos;s price</span>
-                    <p className="text-lg font-bold tabular-nums sm:text-2xl">{money.format(featuredProduct.variants[0].price)}</p>
-                    <button
-                      type="button"
-                      onClick={() => openEdit(featuredProduct, featuredProduct.variants[0])}
-                      className="mt-1 rounded-full bg-[#F26921] px-4 py-2 text-xs font-semibold text-white hover:bg-[#DE5E1C]"
-                    >
-                      Edit offer mobile
-                    </button>
-                  </div>
-                </article>
-              ) : (
-                <p className="m-auto p-4 text-sm text-stone-600">{loadingData ? "Loading featured offers…" : "Add a mobile to feature it here."}</p>
-              )}
-              <div className="flex items-center justify-center gap-3 bg-[#ff681f] px-2 py-2 sm:w-[30%] sm:shrink-0 sm:flex-col sm:gap-0 sm:rounded-l-[24%] sm:px-4">
-                <Image src="/promotions/meta-glasses.png" alt="Meta Glasses" width={388} height={134} className="h-auto w-[32%] max-w-36 sm:w-[80%]" />
-                <Image src="/promotions/speaker.png" alt="Portable speaker" width={415} height={415} className="-my-4 h-auto w-[37%] max-w-44 sm:w-full" />
-                <Image src="/promotions/adapter.png" alt="Wall charger" width={224} height={224} className="h-auto w-[19%] max-w-20 sm:w-[52%]" />
-              </div>
-            </div>
-          </div>
-            </div>
-          </details>
         </>}
       </div>
 

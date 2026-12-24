@@ -39,7 +39,7 @@ export function AdminFooter({ brands }: { brands: AdminBrand[] }) {
           <FooterGroup title="Shop" links={[
             { label: "All Mobiles", href: "/dashboard/all-mobiles" },
             { label: "Top Brands", href: "/dashboard#brands" },
-            { label: "Special Deals", href: "/dashboard#deals" },
+            { label: "Special Deals", href: "/dashboard#top-discounts" },
             { label: "Top Discounts", href: "/dashboard/top-discounts" },
             { label: "Best Offers", href: "/dashboard/top-discounts" },
           ]} />

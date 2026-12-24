@@ -70,6 +70,7 @@ export function ProductSection({ title, count, loading, empty, children }: {
 }
 
 const brandOrder = ["apple", "samsung", "realme", "oneplus", "motorola", "vivo", "xiaomi", "huawei", "tecno", "infinix"];
+const circularLogos = new Set(["xiaomi", "tecno", "infinix"]);
 const ordered = (name: string) => {
   const index = brandOrder.indexOf(name.trim().toLowerCase());
   return index < 0 ? brandOrder.length : index;
@@ -82,11 +83,15 @@ export function AdminCommunity({ brands, loading, selected, onBrand }: {
   useEffect(() => {
     let active = true;
     async function load() {
-      const {data} = await createBrowserSupabaseClient().from("brands").select("brand_id, logo_url");
+      const { data, error } = await createBrowserSupabaseClient().from("brands").select("brand_id, logo_url");
+      if (error) {
+        console.error("Unable to load brand logos:", error);
+        return;
+      }
       if (active && data) setLogos(Object.fromEntries(data.filter((brand) => brand.logo_url)
         .map((brand) => [brand.brand_id, brand.logo_url])));
     }
-    void load().catch(() => {});
+    void load().catch((error: unknown) => console.error("Unable to load brand logos:", error));
     return () => { active = false; };
   }, []);
   return <>
@@ -95,13 +100,13 @@ export function AdminCommunity({ brands, loading, selected, onBrand }: {
       <h2 className="mb-3 text-center text-xl font-semibold tracking-tight sm:text-3xl">Top Brand in ARUDRA Mobiles</h2>
       {loading ? <p className="text-center text-sm text-neutral-600">Loading brands…</p> : !brands.length
         ? <p className="text-center text-sm text-neutral-600">No brands available.</p>
-        : <div className="grid grid-cols-5 gap-1 sm:gap-4">{[...brands].sort((a, b) => ordered(a.brand_name) - ordered(b.brand_name)).map((brand) => {
+        : <div className="admin-brand-slide-grid">{[...brands].sort((a, b) => ordered(a.brand_name) - ordered(b.brand_name)).map((brand) => {
           const id = String(brand.brand_id);
           return <button key={id} type="button" aria-pressed={selected === id} onClick={() => onBrand(selected === id ? "" : id)}
-            className="flex h-14 min-w-0 items-center justify-center rounded-xl p-1 text-[clamp(.55rem,2.4vw,1rem)] font-bold hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-orange-700 sm:h-24 sm:p-2">
+            className={`flex h-14 min-w-0 items-center justify-center rounded-xl p-1 text-[clamp(.55rem,2.4vw,1rem)] font-bold hover:bg-orange-50 motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-orange-700 sm:h-24 sm:p-2 ${selected === id ? "border-orange-500 ring-2 ring-orange-100" : "border-slate-200"}`}>
             {logos[brand.brand_id] ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={logos[brand.brand_id]} alt={brand.brand_name} loading="lazy" className="max-h-[75%] max-w-full object-contain" onError={() => setLogos((prev) => ({...prev, [brand.brand_id]: ""}))} />
+              <img src={logos[brand.brand_id]} alt={brand.brand_name} loading="lazy" className={circularLogos.has(brand.brand_name.trim().toLowerCase()) ? "aspect-square h-full max-w-full rounded-full object-contain" : "max-h-[75%] max-w-full object-contain"} onError={() => setLogos((prev) => ({...prev, [brand.brand_id]: ""}))} />
             ) : brand.brand_name}
           </button>;
         })}</div>}
